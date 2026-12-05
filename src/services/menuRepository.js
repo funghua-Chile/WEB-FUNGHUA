@@ -4,6 +4,104 @@ import { isSupabaseConfigured, supabase } from './supabaseClient';
 
 const { storageKeys, defaultSiteContent } = RESTAURANT_CONFIG;
 
+const ESSENTIAL_CATEGORIES = [
+  { id: 'pescados-mariscos', name: 'Pescado y Mariscos', order: 7 },
+  { id: 'cerveza', name: 'Cerveza', order: 21 },
+  { id: 'cafeteria', name: 'Cafetería', order: 22 },
+  { id: 'tragos-cocktail', name: 'Tragos y Cocktail', order: 23 },
+];
+
+const ESSENTIAL_ITEMS = [
+  {
+    id: 'pm-camarones-al-ajo',
+    categoryId: 'pescados-mariscos',
+    name: 'Camarones al Ajo al Wok',
+    description: 'Camarones salteados a fuego vivo con ajo dorado, cebollín y toque de salsa de ostras.',
+    price: 14900,
+    tag: 'Mariscos',
+    featured: true,
+    available: true,
+    imageUrl: '',
+  },
+  {
+    id: 'pm-congrio-agridulce',
+    categoryId: 'pescados-mariscos',
+    name: 'Congrio Frito en Salsa Agridulce',
+    description: 'Trozo de congrio apanado crujiente bañado en salsa agridulce clásica con piña y pimentón.',
+    price: 13900,
+    tag: 'Pescado',
+    featured: false,
+    available: true,
+    imageUrl: '',
+  },
+  {
+    id: 'cerv-artesanal-330',
+    categoryId: 'cerveza',
+    name: 'Cerveza Rubia 330 ml',
+    description: 'Cerveza bien helada ideal para acompañar platos al wok y frituras.',
+    price: 3500,
+    tag: 'Fría',
+    featured: false,
+    available: true,
+    imageUrl: '',
+  },
+  {
+    id: 'cerv-negra-330',
+    categoryId: 'cerveza',
+    name: 'Cerveza Negra 330 ml',
+    description: 'Cerveza oscura de cuerpo suave, perfecta para carnes y pato.',
+    price: 3800,
+    tag: 'Fría',
+    featured: false,
+    available: true,
+    imageUrl: '',
+  },
+  {
+    id: 'caf-cafe-expresso',
+    categoryId: 'cafeteria',
+    name: 'Café Espresso',
+    description: 'Café de grano recién preparado para cerrar la comida.',
+    price: 2400,
+    tag: 'Caliente',
+    featured: false,
+    available: true,
+    imageUrl: '',
+  },
+  {
+    id: 'caf-te-jazmin',
+    categoryId: 'cafeteria',
+    name: 'Té Jazmín / Té Verde',
+    description: 'Infusión aromática tradicional servida caliente.',
+    price: 2500,
+    tag: 'Tradicional',
+    featured: false,
+    available: true,
+    imageUrl: '',
+  },
+  {
+    id: 'tc-pisco-sour',
+    categoryId: 'tragos-cocktail',
+    name: 'Pisco Sour Catedral',
+    description: 'Pisco chileno, jugo de limón fresco, goma y amargo de angostura.',
+    price: 5900,
+    tag: 'Cóctel',
+    featured: true,
+    available: true,
+    imageUrl: '',
+  },
+  {
+    id: 'tc-mojito',
+    categoryId: 'tragos-cocktail',
+    name: 'Mojito Clásico',
+    description: 'Ron, menta fresca, lima, azúcar y toque de soda.',
+    price: 5900,
+    tag: 'Refrescante',
+    featured: false,
+    available: true,
+    imageUrl: '',
+  },
+];
+
 function readStorage(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -21,31 +119,41 @@ function writeStorage(key, value) {
   }
 }
 
-function normalizeCategoryName(name = '') {
-  return String(name).trim().toLowerCase();
-}
-
 function deduplicateCategories(list = []) {
   const seenIds = new Set();
   const seenNames = new Set();
   const result = [];
 
   for (const cat of list) {
-    const id = String(cat.id || '').trim();
-    const normName = normalizeCategoryName(cat.name);
-    if (!id || !normName) continue;
-    if (seenIds.has(id) || seenNames.has(normName)) continue;
-
-    seenIds.add(id);
+    if (!cat || !cat.id || !cat.name) continue;
+    const normId = String(cat.id).trim().toLowerCase();
+    const normName = String(cat.name).trim().toLowerCase();
+    if (seenIds.has(normId) || seenNames.has(normName)) continue;
+    seenIds.add(normId);
     seenNames.add(normName);
     result.push({
-      id,
-      name: String(cat.name).trim(),
+      id: cat.id,
+      name: cat.name,
       order: Number(cat.order) || result.length + 1,
     });
   }
 
   return result;
+}
+
+function mergeCategoriesWithEssentials(cats = []) {
+  const base = deduplicateCategories(cats);
+  const existingIds = new Set(base.map((c) => c.id));
+  const existingNames = new Set(base.map((c) => c.name.trim().toLowerCase()));
+
+  const merged = [...base];
+  for (const ess of ESSENTIAL_CATEGORIES) {
+    if (!existingIds.has(ess.id) && !existingNames.has(ess.name.toLowerCase())) {
+      merged.push(ess);
+    }
+  }
+
+  return merged.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 }
 
 function mapCategoryRow(row) {
@@ -103,28 +211,30 @@ export const menuRepository = {
         .order('display_order', { ascending: true });
 
       if (!error) {
-        if (!data || data.length === 0) {
-          const seeded = deduplicateCategories(INITIAL_CATEGORIES);
-          const rows = seeded.map((cat, idx) => ({
-            id: cat.id,
-            name: cat.name,
-            display_order: Number(cat.order) || idx + 1,
-          }));
-          await supabase.from('categories').upsert(rows, { onConflict: 'id' });
-          writeStorage(storageKeys.categories, seeded);
-          return seeded;
+        const mapped = (data || []).map(mapCategoryRow);
+        const merged = mergeCategoriesWithEssentials(mapped.length > 0 ? mapped : INITIAL_CATEGORIES);
+
+        const missingEssentials = ESSENTIAL_CATEGORIES.filter(
+          (ess) => !mapped.some((m) => m.id === ess.id)
+        );
+        if (missingEssentials.length > 0 || mapped.length === 0) {
+          const rowsToUpsert = (mapped.length === 0 ? merged : missingEssentials).map(
+            (cat, idx) => ({
+              id: cat.id,
+              name: cat.name,
+              display_order: Number(cat.order) || idx + 1,
+            })
+          );
+          await supabase.from('categories').upsert(rowsToUpsert, { onConflict: 'id' });
         }
 
-        const mapped = deduplicateCategories(data.map(mapCategoryRow));
-        writeStorage(storageKeys.categories, mapped);
-        return mapped;
+        writeStorage(storageKeys.categories, merged);
+        return merged;
       }
     }
 
-    const cached = deduplicateCategories(
-      readStorage(storageKeys.categories, INITIAL_CATEGORIES)
-    );
-    return cached.length > 0 ? cached : deduplicateCategories(INITIAL_CATEGORIES);
+    const cached = readStorage(storageKeys.categories, INITIAL_CATEGORIES);
+    return mergeCategoriesWithEssentials(cached);
   },
 
   async getMenuItems() {
@@ -136,23 +246,47 @@ export const menuRepository = {
 
       if (!error) {
         if (!data || data.length === 0) {
-          const catRows = deduplicateCategories(INITIAL_CATEGORIES).map((cat, idx) => ({
+          const catRows = mergeCategoriesWithEssentials(INITIAL_CATEGORIES).map((cat, idx) => ({
             id: cat.id,
             name: cat.name,
             display_order: Number(cat.order) || idx + 1,
           }));
           await supabase.from('categories').upsert(catRows, { onConflict: 'id' });
 
-          const itemRows = INITIAL_MENU_ITEMS.map((item) => toMenuItemPayload(item));
+          const combinedSeed = [...INITIAL_MENU_ITEMS, ...ESSENTIAL_ITEMS].filter(
+            (item, index, arr) => arr.findIndex((x) => x.id === item.id) === index
+          );
+          const itemRows = combinedSeed.map((item) => toMenuItemPayload(item));
           await supabase.from('menu_items').upsert(itemRows, { onConflict: 'id' });
 
-          writeStorage(storageKeys.menuItems, INITIAL_MENU_ITEMS);
-          return INITIAL_MENU_ITEMS;
+          writeStorage(storageKeys.menuItems, combinedSeed);
+          return combinedSeed;
         }
 
         const mapped = data.map(mapMenuItemRow);
-        writeStorage(storageKeys.menuItems, mapped);
-        return mapped;
+        const targetCats = ['pescados-mariscos', 'cerveza', 'cafeteria', 'tragos-cocktail'];
+        const missingItems = ESSENTIAL_ITEMS.filter(
+          (ess) =>
+            !mapped.some(
+              (m) =>
+                m.id === ess.id ||
+                (targetCats.includes(ess.categoryId) && m.categoryId === ess.categoryId)
+            )
+        );
+
+        let finalItems = mapped;
+        if (missingItems.length > 0) {
+          await supabase
+            .from('menu_items')
+            .upsert(
+              missingItems.map((item) => toMenuItemPayload(item)),
+              { onConflict: 'id' }
+            );
+          finalItems = [...mapped, ...missingItems];
+        }
+
+        writeStorage(storageKeys.menuItems, finalItems);
+        return finalItems;
       }
     }
 
@@ -176,19 +310,11 @@ export const menuRepository = {
     writeStorage(storageKeys.menuItems, updatedLocal);
 
     if (isSupabaseConfigured && supabase) {
-      const catRows = deduplicateCategories(INITIAL_CATEGORIES).map((cat, idx) => ({
-        id: cat.id,
-        name: cat.name,
-        display_order: Number(cat.order) || idx + 1,
-      }));
-      await supabase.from('categories').upsert(catRows, { onConflict: 'id' });
-
       const { error } = await supabase
         .from('menu_items')
         .upsert(toMenuItemPayload(normalized), { onConflict: 'id' });
-
       if (error) {
-        throw new Error(`Supabase (${error.code || 'error'}): ${error.message}`);
+        throw new Error(`No se pudo guardar el plato en Supabase: ${error.message}`);
       }
     }
 
@@ -197,15 +323,13 @@ export const menuRepository = {
 
   async deleteMenuItem(itemId) {
     const current = readStorage(storageKeys.menuItems, INITIAL_MENU_ITEMS);
-    writeStorage(
-      storageKeys.menuItems,
-      current.filter((entry) => entry.id !== itemId)
-    );
+    const updatedLocal = current.filter((entry) => entry.id !== itemId);
+    writeStorage(storageKeys.menuItems, updatedLocal);
 
     if (isSupabaseConfigured && supabase) {
       const { error } = await supabase.from('menu_items').delete().eq('id', itemId);
       if (error) {
-        throw new Error(`Supabase (${error.code || 'error'}): ${error.message}`);
+        throw new Error(`No se pudo eliminar el plato en Supabase: ${error.message}`);
       }
     }
   },
@@ -218,8 +342,23 @@ export const menuRepository = {
         .eq('id', 'main')
         .maybeSingle();
 
-      if (!error && data?.content) {
-        const merged = { ...defaultSiteContent, ...data.content };
+      if (!error && data) {
+        const merged = {
+          ...defaultSiteContent,
+          heroEyebrow: data.hero_eyebrow ?? defaultSiteContent.heroEyebrow,
+          heroTitle: data.hero_title ?? defaultSiteContent.heroTitle,
+          heroSubtitle: data.hero_subtitle ?? defaultSiteContent.heroSubtitle,
+          promoBannerActive:
+            data.promo_banner_active ?? defaultSiteContent.promoBannerActive,
+          promoBannerBadge:
+            data.promo_banner_badge ?? defaultSiteContent.promoBannerBadge,
+          promoBannerTitle:
+            data.promo_banner_title ?? defaultSiteContent.promoBannerTitle,
+          promoBannerText:
+            data.promo_banner_text ?? defaultSiteContent.promoBannerText,
+          aboutTitle: data.about_title ?? defaultSiteContent.aboutTitle,
+          aboutText: data.about_text ?? defaultSiteContent.aboutText,
+        };
         writeStorage(storageKeys.siteContent, merged);
         return merged;
       }
@@ -229,48 +368,59 @@ export const menuRepository = {
   },
 
   async saveSiteContent(content) {
-    writeStorage(storageKeys.siteContent, content);
+    const merged = {
+      ...defaultSiteContent,
+      ...content,
+    };
+    writeStorage(storageKeys.siteContent, merged);
 
     if (isSupabaseConfigured && supabase) {
-      const { error } = await supabase.from('site_content').upsert(
-        {
-          id: 'main',
-          content,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'id' }
-      );
+      const payload = {
+        id: 'main',
+        hero_eyebrow: merged.heroEyebrow,
+        hero_title: merged.heroTitle,
+        hero_subtitle: merged.heroSubtitle,
+        promo_banner_active: merged.promoBannerActive,
+        promo_banner_badge: merged.promoBannerBadge,
+        promo_banner_title: merged.promoBannerTitle,
+        promo_banner_text: merged.promoBannerText,
+        about_title: merged.aboutTitle,
+        about_text: merged.aboutText,
+        updated_at: new Date().toISOString(),
+      };
 
+      const { error } = await supabase
+        .from('site_content')
+        .upsert(payload, { onConflict: 'id' });
       if (error) {
-        throw new Error(`Supabase (${error.code || 'error'}): ${error.message}`);
+        throw new Error(`No se pudo guardar el contenido en Supabase: ${error.message}`);
       }
     }
 
-    return content;
+    return merged;
   },
 
   async uploadDishImage(file) {
+    if (!file) return '';
+
     if (isSupabaseConfigured && supabase) {
-      const rawExt = (file.name.split('.').pop() || 'webp')
+      const ext = (file.name.split('.').pop() || 'jpg')
         .toLowerCase()
         .replace(/[^a-z0-9]/g, '');
-      const fileExt = rawExt || 'webp';
-      const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${fileExt}`;
-      const filePath = `dishes/${safeName}`;
+      const filePath = `dishes/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 
       const { error: uploadError } = await supabase.storage
-        .from('fung-hua-media')
+        .from('dish-images')
         .upload(filePath, file, {
           cacheControl: '3600',
-          upsert: true,
-          contentType: file.type || undefined,
+          upsert: false,
         });
 
       if (!uploadError) {
-        const { data } = supabase.storage.from('fung-hua-media').getPublicUrl(filePath);
-        if (data?.publicUrl) return data.publicUrl;
-      } else {
-        console.warn('Fallo subida en Supabase Storage:', uploadError.message);
+        const { data } = supabase.storage.from('dish-images').getPublicUrl(filePath);
+        if (data?.publicUrl) {
+          return data.publicUrl;
+        }
       }
     }
 

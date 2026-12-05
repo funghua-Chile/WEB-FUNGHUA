@@ -1,82 +1,220 @@
-import { motion } from 'framer-motion';
-import { ArrowRight, MapPin } from 'lucide-react';
-import { MEDIA_ASSETS } from '../assets/mediaAssets';
+import { useEffect, useRef, useState } from 'react';
+import fotoMenu from '../assets/fotomobil.webp';
 import { RESTAURANT_CONFIG } from '../config/restaurant.config';
 
+const HERO_FALLBACK_IMAGE =
+  'https://lh3.googleusercontent.com/aida/ALJJyrBNixsOroDh1oV5O_8jV_gIrGiOBN0gI8c1VMmjs2TomcVvg8cASshQkewXvLV9uOdd_rJ5Bo7DGL8mCo7zZsjiRj_eUhGl83UfA-OEoG4ftFjAqknlgME2fsCiSGCvmTlv6HFSXiElNw9oV4no0iNaazqgtBZENukReXV_OheGHXEkyCZ3Y-qmh88QOUEVgarN2yCDAT8zVYAZoQZiCkPHnBBtG5qF5JS1drTwtSfRllYlPOa3A1GbCN4';
+
+const VIDEO_PORTRAIT_9_16 = '/1204.webm';
+const VIDEO_LANDSCAPE_16_9 = '/12041.webm';
+
+function getPreferredVideoSrc() {
+  if (typeof window === 'undefined') return VIDEO_LANDSCAPE_16_9;
+  const isPortraitOrMobile =
+    window.matchMedia('(max-width: 767px)').matches ||
+    window.matchMedia('(orientation: portrait)').matches;
+  return isPortraitOrMobile ? VIDEO_PORTRAIT_9_16 : VIDEO_LANDSCAPE_16_9;
+}
+
 export function HeroSection({ siteContent }) {
-  const { address, cornerReference } = RESTAURANT_CONFIG.contact;
+  const videoRef = useRef(null);
+  const [videoSrc, setVideoSrc] = useState(getPreferredVideoSrc);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [videoReady, setVideoReady] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+
+  const content = {
+    ...RESTAURANT_CONFIG.defaultSiteContent,
+    ...siteContent,
+  };
+
+  useEffect(() => {
+    function syncVideoOrientation() {
+      const nextSrc = getPreferredVideoSrc();
+      setVideoSrc((prev) => {
+        if (prev !== nextSrc) {
+          setVideoReady(false);
+          setVideoFailed(false);
+        }
+        return nextSrc;
+      });
+    }
+
+    syncVideoOrientation();
+    window.addEventListener('resize', syncVideoOrientation, { passive: true });
+    window.addEventListener('orientationchange', syncVideoOrientation, { passive: true });
+
+    return () => {
+      window.removeEventListener('resize', syncVideoOrientation);
+      window.removeEventListener('orientationchange', syncVideoOrientation);
+    };
+  }, []);
+
+  function handleTogglePlay() {
+    const next = !isPlaying;
+    setIsPlaying(next);
+
+    if (videoRef.current && !videoFailed) {
+      if (next) {
+        videoRef.current.play().catch(() => {});
+      } else {
+        videoRef.current.pause();
+      }
+    }
+  }
 
   return (
-    <section className="border-b border-stone-200/80 py-10 sm:py-14 lg:py-16">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45 }}
-          className="space-y-5 lg:col-span-7"
-        >
-          {siteContent.promoBannerActive && (
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-md border border-[#B8862D]/40 bg-amber-50/70 px-3 py-1.5 text-xs text-stone-800">
-              <span className="font-bold uppercase tracking-wider text-[#8B1E1E]">
-                {siteContent.promoBannerBadge}
-              </span>
-              <span className="text-stone-400">·</span>
-              <span>{siteContent.promoBannerTitle}</span>
-            </div>
-          )}
+    <section
+      id="hero"
+      className="relative flex flex-col w-full select-none bg-lacquer-deep text-on-lacquer-deep"
+    >
+      {/* Wrapper de 200vh en desktop SIN overflow-hidden para no romper position: sticky */}
+      <div className="relative w-full md:h-[200vh]">
+        {/* CAPA 1: Video principal fijo (md:sticky top-0 h-screen z-0) */}
+        <div className="relative md:sticky top-0 w-full h-[100svh] md:h-screen flex flex-col justify-between pt-28 pb-6 sm:pt-28 sm:pb-8 overflow-hidden bg-lacquer-deep z-0">
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            <img
+              src={HERO_FALLBACK_IMAGE}
+              alt="Cocina tradicional al wok con fuego vivo en Restaurant Fung Hua"
+              className={`wok-motion ${!isPlaying ? 'paused' : ''} w-full h-full object-cover object-center ${
+                videoReady && !videoFailed ? 'opacity-0' : 'opacity-85'
+              } transition-opacity duration-500`}
+            />
 
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8B1E1E]">
-            {siteContent.heroEyebrow}
-          </p>
-
-          <h1 className="font-editorial text-4xl font-bold leading-[1.08] text-stone-900 sm:text-5xl lg:text-[3.4rem]">
-            {siteContent.heroTitle}
-          </h1>
-
-          <p className="max-w-xl text-sm leading-relaxed text-stone-600 sm:text-base">
-            {siteContent.heroSubtitle}
-          </p>
-
-          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
-            <a
-              href="#carta"
-              className="inline-flex items-center justify-center gap-2 rounded-md bg-[#8B1E1E] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#681414]"
-            >
-              <span>Explorar la carta</span>
-              <ArrowRight className="h-4 w-4" />
-            </a>
-            <a
-              href="#ubicacion"
-              className="inline-flex items-center justify-center gap-2 rounded-md border border-stone-300 bg-white px-5 py-3 text-sm font-semibold text-stone-800 transition-colors hover:border-stone-400"
-            >
-              <MapPin className="h-4 w-4 text-[#B8862D]" />
-              <span>{address}</span>
-            </a>
-          </div>
-
-          <p className="text-xs text-stone-500">{cornerReference}</p>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, delay: 0.08 }}
-          className="lg:col-span-5"
-        >
-          <div className="overflow-hidden rounded-lg border border-stone-200 bg-white p-2 shadow-sm">
-            <div className="aspect-[4/3] w-full overflow-hidden rounded-md bg-stone-100">
-              <img
-                src={MEDIA_ASSETS.heroDish}
-                alt="Especialidad al wok de Restaurant Fung Hua"
-                className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+            {!videoFailed && (
+              <video
+                key={videoSrc}
+                ref={videoRef}
+                src={videoSrc}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="metadata"
+                onCanPlay={() => setVideoReady(true)}
+                onError={() => {
+                  setVideoReady(false);
+                  setVideoFailed(true);
+                }}
+                className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ${
+                  videoReady ? 'opacity-90' : 'opacity-0'
+                }`}
               />
-            </div>
-            <div className="flex items-center justify-between px-2 pt-3 pb-1 text-xs text-stone-600">
-              <span className="font-semibold text-stone-800">Cocina al wok · Tradición local</span>
-              <span className="text-[#8B1E1E] font-medium">Salón y retiro</span>
+            )}
+
+
+          </div>
+
+          {/* Contenido editorial */}
+          <div className="relative z-10 max-w-7xl mx-auto w-full px-5 md:px-8 pt-4 md:my-auto md:py-4">
+            <div className="max-w-2xl flex flex-col gap-3.5 sm:gap-5">
+              {content.promoBannerActive !== false && (
+                <div className="hidden md:inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-vermilion/95 text-on-vermilion border border-aged-gold/50 shadow-sm">
+                  <span
+                    className="material-symbols-outlined text-sm text-aged-gold shrink-0"
+                    aria-hidden="true"
+                  >
+                    local_fire_department
+                  </span>
+                  <span className="text-xs font-semibold uppercase tracking-wider line-clamp-1">
+                    {content.promoBannerBadge}
+                    {content.promoBannerTitle ? ` · ${content.promoBannerTitle}` : ''}
+                  </span>
+                </div>
+              )}
+
+              <div className="flex flex-col gap-1.5 sm:gap-2">
+                <p className="hidden md:block text-xs font-semibold text-aged-gold uppercase tracking-widest">
+                  {content.heroEyebrow ||
+                    `${RESTAURANT_CONFIG.brand.fullName} · ${RESTAURANT_CONFIG.brand.chineseTitle} · ${RESTAURANT_CONFIG.brand.city}`}
+                </p>
+                <h1 className="font-headline text-3xl sm:text-5xl lg:text-[54px] lg:leading-[58px] font-bold tracking-tight text-on-lacquer-deep text-balance">
+                  {content.heroTitle}
+                </h1>
+              </div>
+
+              <p className="text-sm sm:text-base leading-relaxed text-on-lacquer-deep/90 max-w-xl text-pretty">
+                {content.heroSubtitle}
+              </p>
             </div>
           </div>
-        </motion.div>
+
+          {/* Barra inferior */}
+          <div className="relative z-10 max-w-7xl mx-auto w-full px-5 md:px-8 flex items-center justify-between gap-3 pt-4">
+            <div className="flex flex-col items-start gap-2.5">
+              <div className="flex items-center gap-3 sm:gap-4">
+                <a
+                  href="#carta"
+                  className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-lg bg-vermilion text-on-vermilion hover:bg-primary-container hover:text-on-primary-container transition-colors duration-150 text-xs sm:text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aged-gold"
+                >
+                  <span>Explorar la carta</span>
+                  <span className="material-symbols-outlined text-base" aria-hidden="true">
+                    arrow_downward
+                  </span>
+                </a>
+
+                <a
+                  href="#ubicacion"
+                  className="hidden sm:inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg border border-aged-gold/70 bg-lacquer-charcoal/80 text-on-lacquer-charcoal hover:bg-aged-gold hover:text-on-aged-gold transition-colors duration-150 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aged-gold"
+                >
+                  <span className="material-symbols-outlined text-base" aria-hidden="true">
+                    location_on
+                  </span>
+                  <span>Cómo llegar</span>
+                </a>
+              </div>
+
+              <a
+                href="#carta"
+                className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-on-lacquer-deep/80 hover:text-aged-gold transition-colors"
+              >
+                <span>Desliza a la carta</span>
+                <span
+                  className="material-symbols-outlined text-base scroll-bob text-aged-gold"
+                  aria-hidden="true"
+                >
+                  keyboard_double_arrow_down
+                </span>
+              </a>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleTogglePlay}
+              aria-label="Pausar o reanudar video de fondo"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-lacquer-charcoal/85 text-on-lacquer-charcoal border border-outline/60 hover:border-aged-gold transition-colors duration-150 shrink-0"
+            >
+              <span
+                className="material-symbols-outlined text-base text-aged-gold"
+                aria-hidden="true"
+              >
+                {isPlaying ? 'pause' : 'play_arrow'}
+              </span>
+              <span className="text-[11px] font-semibold">
+                {isPlaying ? 'En vivo' : 'Pausado'}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* CAPA 2: Segunda imagen que sube y tapa el video en escritorio (z-20) */}
+        <div className="hidden md:block absolute bottom-0 left-0 z-20 w-full h-screen overflow-hidden shadow-[0_-30px_60px_rgba(0,0,0,0.9)] bg-lacquer-deep">
+          <img
+            src={fotoMenu}
+            alt="Ambiente y tradición de Restaurant Fung Hua"
+            className="w-full h-full object-cover object-center opacity-85"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/35 pointer-events-none" />
+
+          <div className="absolute bottom-24 right-12 z-30 text-right pointer-events-none">
+            <h3 className="font-headline text-2xl lg:text-3xl text-white tracking-wide font-semibold drop-shadow-md">
+              {RESTAURANT_CONFIG.brand.fullName}
+            </h3>
+            <p className="text-xs lg:text-sm uppercase tracking-[0.25em] text-aged-gold mt-1 font-medium drop-shadow">
+              {RESTAURANT_CONFIG.brand.chineseTitle} · {RESTAURANT_CONFIG.brand.city}
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   );

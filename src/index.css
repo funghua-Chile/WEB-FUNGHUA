@@ -1,32 +1,120 @@
 @import "tailwindcss";
 
 @theme {
+  --color-primary: #9E1B1E;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #FFEDEB;
+  --color-on-primary-container: #410003;
+  --color-vermilion: #9E1B1E;
+  --color-on-vermilion: #FFFFFF;
+  --color-aged-gold: #D4A038;
+  --color-on-aged-gold: #161110;
+  --color-aged-gold-soft: #FFEED8;
+  --color-jade: #28695A;
+  --color-on-jade: #FFFFFF;
+  --color-jade-soft: #BCFEEB;
+  --color-lacquer-deep: #161110;
+  --color-on-lacquer-deep: #F7F2E8;
+  --color-lacquer-charcoal: #231715;
+  --color-on-lacquer-charcoal: #F7F2E8;
+  --color-surface: #F7F2E8;
+  --color-on-surface: #161110;
+  --color-surface-container-low: #EFE8D8;
+  --color-surface-container: #E6DEC9;
+  --color-on-surface-variant: #534341;
+  --color-outline: #857370;
+  --color-outline-variant: #D8C2BE;
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+
   --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-
-  --color-lacquer: #8B1E1E;
-  --color-lacquer-dark: #681414;
-  --color-imperial-gold: #B8862D;
-  --color-paper: #FAF7F2;
-  --color-paper-card: #FFFFFF;
-  --color-ink: #1C1917;
+  --font-headline: "Cormorant Garamond", Georgia, serif;
+  --font-title: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-label: "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
-@layer base {
-  body {
-    font-family: var(--font-sans);
-    background-color: var(--color-paper);
-    color: var(--color-ink);
-    overflow-x: hidden;
-  }
+.font-headline {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
 
-  h1, h2, h3, .font-editorial {
-    font-family: var(--font-display);
+.font-body {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+@keyframes kenBurnsWok {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.07) translate3d(-1%, -1%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
   }
 }
 
-.tabular-price {
-  font-variant-numeric: tabular-nums;
+@keyframes revealUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatScroll {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+.wok-motion {
+  animation: kenBurnsWok 22s ease-in-out infinite;
+}
+
+.wok-motion.paused {
+  animation-play-state: paused;
+}
+
+.reveal-1 {
+  animation: revealUp 0.65s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.reveal-2 {
+  animation: revealUp 0.65s cubic-bezier(0.2, 0, 0, 1) 0.12s both;
+}
+
+.reveal-3 {
+  animation: revealUp 0.65s cubic-bezier(0.2, 0, 0, 1) 0.24s both;
+}
+
+.reveal-4 {
+  animation: revealUp 0.65s cubic-bezier(0.2, 0, 0, 1) 0.36s both;
+}
+
+.scroll-bob {
+  animation: floatScroll 2.2s ease-in-out infinite;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -36,4 +124,15 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wok-motion,
+  .reveal-1,
+  .reveal-2,
+  .reveal-3,
+  .reveal-4,
+  .scroll-bob {
+    animation: none !important;
+  }
 }

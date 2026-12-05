@@ -1,92 +1,142 @@
-import { Menu, X, Lock, UtensilsCrossed } from 'lucide-react';
-import { useState } from 'react';
-import { MEDIA_ASSETS } from '../assets/mediaAssets';
+import { useEffect, useState } from 'react';
 import { RESTAURANT_CONFIG } from '../config/restaurant.config';
 
-export function Navbar({ onOpenAdmin }) {
-  const [open, setOpen] = useState(false);
-  const { name, chineseTitle, city } = RESTAURANT_CONFIG.brand;
+export function Navbar() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
 
-  const navLinks = [
-    { label: 'Carta', href: '#carta' },
-    { label: 'Nosotros', href: '#nosotros' },
-    { label: 'Ubicación', href: '#ubicacion' },
-  ];
+useEffect(() => {
+    function handleScroll() {
+      const heroEl = document.getElementById('hero');
+      const threshold = heroEl ? Math.max(80, heroEl.offsetHeight - 180) : 320;
+      setIsScrolled(window.scrollY > threshold);
+    }
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
+  }, []);
+
+  
+  const textLegibilityClass = !isScrolled
+    ? 'drop-shadow-[0_1px_8px_rgba(0,0,0,0.85)]'
+    : '';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-[#FAF7F2]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a href="#" className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#8B1E1E] p-1.5">
-            <img
-              src={MEDIA_ASSETS.logo}
-              alt={`${name} ${city}`}
-              className="h-full w-full object-contain"
-            />
-          </div>
-          <div className="leading-tight">
-            <span className="font-editorial block text-lg font-bold tracking-wide text-stone-900">
-              {name}
+    <>
+      <header
+        className={`fixed top-0 inset-x-0 z-40 text-on-lacquer-deep transition-all duration-300 ${
+          isScrolled
+            ? 'bg-lacquer-deep/95 backdrop-blur-md border-b border-outline/30 shadow-lg'
+            : 'bg-transparent border-b border-transparent'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-5 md:px-8 h-20 flex items-center justify-between gap-4">
+          <a
+            href="#hero"
+            className={`flex flex-col shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aged-gold rounded-lg ${textLegibilityClass}`}
+          >
+            <span className="text-sm sm:text-base font-bold text-aged-gold tracking-wider">
+              {RESTAURANT_CONFIG.brand.name} · {RESTAURANT_CONFIG.brand.chineseTitle}
             </span>
-            <span className="block text-[11px] font-medium text-stone-500">
-              {chineseTitle} · {city}
+            <span className="text-xs text-on-lacquer-deep/90">
+              {RESTAURANT_CONFIG.brand.city} · Desde 1998
             </span>
-          </div>
-        </a>
+          </a>
 
-        <nav className="hidden items-center gap-7 md:flex" aria-label="Navegación principal">
-          {navLinks.map((item) => (
+          <nav
+            aria-label="Navegación principal"
+            className={`hidden md:flex items-center gap-8 ${textLegibilityClass}`}
+          >
             <a
-              key={item.href}
-              href={item.href}
-              className="text-sm font-medium text-stone-700 transition-colors hover:text-[#8B1E1E]"
+              href="#carta"
+              className="text-sm font-semibold text-on-lacquer-deep hover:text-aged-gold transition-colors duration-150"
             >
-              {item.label}
+              Carta
             </a>
-          ))}
-        </nav>
+            <a
+              href="#nosotros"
+              className="text-sm font-semibold text-on-lacquer-deep hover:text-aged-gold transition-colors duration-150"
+            >
+              Nosotros
+            </a>
+            <a
+              href="#ubicacion"
+              className="text-sm font-semibold text-on-lacquer-deep hover:text-aged-gold transition-colors duration-150"
+            >
+              Ubicación
+            </a>
+          </nav>
 
-        <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={onOpenAdmin}
-            className="inline-flex items-center gap-1.5 rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 transition-colors hover:border-[#8B1E1E] hover:text-[#8B1E1E]"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Abrir menú de navegación"
+            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-lacquer-charcoal/85 text-on-lacquer-charcoal border border-outline/70 hover:bg-vermilion hover:text-on-vermilion transition-colors duration-150 shrink-0"
           >
-            <Lock className="h-3.5 w-3.5" />
-            <span>Panel Admin</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setOpen((prev) => !prev)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-stone-200 text-stone-800 md:hidden"
-            aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
-          >
-            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            <span className="material-symbols-outlined text-lg" aria-hidden="true">
+              menu
+            </span>
           </button>
         </div>
-      </div>
+      </header>
 
-      {open && (
-        <nav
-          className="border-t border-stone-200 bg-[#FAF7F2] px-4 py-3 md:hidden"
-          aria-label="Menú móvil"
-        >
-          <div className="flex flex-col space-y-2">
-            {navLinks.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-stone-800 hover:bg-stone-100"
-              >
-                <UtensilsCrossed className="h-4 w-4 text-[#8B1E1E]" />
-                <span>{item.label}</span>
-              </a>
-            ))}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-lacquer-deep/80 md:hidden">
+          <div className="w-80 max-w-full h-full bg-lacquer-deep text-on-lacquer-deep p-6 flex flex-col justify-between border-l border-outline/40">
+            <div>
+              <div className="flex items-center justify-between pb-4 border-b border-outline/40">
+                <h2 className="font-headline text-xl font-semibold text-aged-gold">
+                  Menú {RESTAURANT_CONFIG.brand.name}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label="Cerrar menú"
+                  className="w-9 h-9 rounded-full bg-lacquer-charcoal text-on-lacquer-charcoal flex items-center justify-center hover:bg-vermilion"
+                >
+                  <span className="material-symbols-outlined text-base" aria-hidden="true">
+                    close
+                  </span>
+                </button>
+              </div>
+
+              <nav className="mt-6 flex flex-col gap-4">
+                <a
+                  href="#carta"
+                  onClick={() => setMobileOpen(false)}
+                  className="text-lg font-semibold text-on-lacquer-deep hover:text-aged-gold py-1.5 border-b border-outline/20"
+                >
+                  Carta Digital
+                </a>
+                <a
+                  href="#nosotros"
+                  onClick={() => setMobileOpen(false)}
+                  className="text-lg font-semibold text-on-lacquer-deep hover:text-aged-gold py-1.5 border-b border-outline/20"
+                >
+                  Nosotros y Galería
+                </a>
+                <a
+                  href="#ubicacion"
+                  onClick={() => setMobileOpen(false)}
+                  className="text-lg font-semibold text-on-lacquer-deep hover:text-aged-gold py-1.5 border-b border-outline/20"
+                >
+                  Ubicación y Horarios
+                </a>
+              </nav>
+            </div>
+
+            <p className="text-xs text-on-lacquer-deep/70">
+              {RESTAURANT_CONFIG.contact.address}
+            </p>
           </div>
-        </nav>
+        </div>
       )}
-    </header>
+    </>
   );
 }

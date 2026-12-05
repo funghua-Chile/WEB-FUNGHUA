@@ -1,81 +1,55 @@
-import { MessageCircle, Lock } from 'lucide-react';
-import { MEDIA_ASSETS } from '../assets/mediaAssets';
 import { RESTAURANT_CONFIG } from '../config/restaurant.config';
 
-export function Footer({ onOpenAdmin }) {
-  const { brand, contact, schedule } = RESTAURANT_CONFIG;
-  const whatsappUrl = `https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(
-    `Hola ${brand.fullName}, quisiera consultar por la carta y disponibilidad.`
+const LOGO_URL =
+  'https://lh3.googleusercontent.com/aida/ALJJyrAHwNGZoyxnhousDPXbIG95yAG8P6sBi5osDMhmBeeCNKWS1f6Y7hvntstxwXDARxpQqprEI0fiRkFpvf5HjIOUlBwffjeOR43dzZ_73UUwtnRdlGqGEPVPV4jgyNZwJvG_TLdWhr1Ekrwyg4ktN8hGR3zgcn6KDwNAzBufNL8_rhWG2TxkIhFtj_8UJNyFVg3R148SCbOzdbjoqgTbmdJk0-STNtl1Tl-5it0E6QLG4ctEoJ1-YRVjfEQ';
+
+export function Footer() {
+  const whatsappUrl = `https://wa.me/${RESTAURANT_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent(
+    'Hola Restaurant Fung Hua, quisiera consultar por la carta, menús familiares o disponibilidad.'
   )}`;
 
   return (
-    <footer className="border-t border-stone-200 bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start">
-          <div className="space-y-3 md:col-span-5">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#8B1E1E] p-1.5">
-                <img
-                  src={MEDIA_ASSETS.logo}
-                  alt={`${brand.fullName} ${brand.city}`}
-                  className="h-full w-full object-contain"
-                />
-              </div>
-              <div>
-                <p className="font-editorial text-xl font-bold text-stone-900">
-                  {brand.fullName}
-                </p>
-                <p className="text-xs text-stone-500">
-                  {brand.chineseTitle} · {brand.city}
-                </p>
-              </div>
-            </div>
-            <p className="max-w-sm text-xs leading-relaxed text-stone-600 sm:text-sm">
-              {brand.tagline}
-            </p>
-          </div>
-
-          <div className="space-y-2 text-xs text-stone-600 sm:text-sm md:col-span-4">
-            <p className="font-semibold uppercase tracking-wider text-stone-900">
-              Atención
-            </p>
-            <p>{contact.address}</p>
-            <ul className="space-y-1 text-xs text-stone-500">
-              {schedule.map((row) => (
-                <li key={row.id}>
-                  <span className="font-medium text-stone-700">{row.days}:</span> {row.hours}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="flex flex-col gap-2.5 md:col-span-3 md:items-end">
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#8B1E1E] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#681414] md:w-auto"
-            >
-              <MessageCircle className="h-4 w-4" />
-              <span>Consultar por WhatsApp</span>
-            </a>
-
-            <button
-              type="button"
-              onClick={onOpenAdmin}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-stone-300 bg-[#FAF7F2] px-4 py-2 text-xs font-semibold text-stone-800 transition-colors hover:border-[#8B1E1E] hover:text-[#8B1E1E] md:w-auto"
-            >
-              <Lock className="h-3.5 w-3.5" />
-              <span>Administración</span>
-            </button>
-          </div>
+    <footer className="bg-lacquer-deep text-on-lacquer-deep border-t border-aged-gold/30 py-8">
+      <div className="max-w-7xl mx-auto px-5 md:px-8 grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+        <div className="flex flex-col gap-2">
+          <img
+            src={LOGO_URL}
+            alt={RESTAURANT_CONFIG.brand.fullName}
+            className="h-14 w-auto object-contain self-start"
+          />
+          <p className="text-xs text-on-lacquer-deep/80 max-w-xs leading-relaxed">
+            Alta cocina china tradicional en el corazón de Antofagasta. Calidad, fuego de wok y hospitalidad familiar.
+          </p>
         </div>
 
-        <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-stone-100 pt-6 text-center text-xs text-stone-500 sm:flex-row sm:text-left">
-          <p>
-            © {new Date().getFullYear()} {brand.fullName}. Todos los derechos reservados.
+        <div className="flex flex-col gap-1.5">
+          <h3 className="text-base font-semibold text-aged-gold">Dirección y Horarios</h3>
+          <p className="text-xs text-on-lacquer-deep/85">
+            {RESTAURANT_CONFIG.contact.address}
           </p>
-          <p>Antofagasta, Chile</p>
+          {RESTAURANT_CONFIG.schedule.map((slot) => (
+            <p key={slot.id} className="text-xs text-on-lacquer-deep/85 tabular-nums">
+              {slot.days}: {slot.hours}
+            </p>
+          ))}
+        </div>
+
+        <div className="flex flex-col gap-4 md:items-end">
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-jade text-on-jade hover:opacity-90 transition-opacity text-xs font-semibold"
+          >
+            <span className="material-symbols-outlined text-base" aria-hidden="true">
+              chat
+            </span>
+            <span>WhatsApp Directo</span>
+          </a>
+
+          <p className="text-xs text-on-lacquer-deep/60">
+            © 2026 {RESTAURANT_CONFIG.brand.fullName} ({RESTAURANT_CONFIG.brand.chineseTitle}). Todos los derechos reservados.
+          </p>
         </div>
       </div>
     </footer>

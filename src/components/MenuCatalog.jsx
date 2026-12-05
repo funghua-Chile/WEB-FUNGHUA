@@ -1,73 +1,194 @@
-import { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
-import { DishCard } from './DishCard';
+import { useEffect, useMemo, useState } from 'react';
+import fotoMenu from '../assets/fotofondo5.jpg';
+import { RESTAURANT_CONFIG } from '../config/restaurant.config';
 
-export function MenuCatalog({ categories, items }) {
-  const [selectedCategory, setSelectedCategory] = useState(categories[0]?.id || 'ofertas');
+function formatCLP(value) {
+  return `$${Number(value || 0).toLocaleString('es-CL')} CLP`;
+}
+
+export function MenuCatalog({
+  categories = [],
+  items = [],
+  selectedCategoryId,
+  onSelectCategory,
+}) {
+  const defaultCatId = categories[0]?.id || 'ofertas';
+  const [internalCategoryId, setInternalCategoryId] = useState(defaultCatId);
   const [query, setQuery] = useState('');
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  useEffect(() => {
+    if (!categories.length) return;
+    const currentId = onSelectCategory ? selectedCategoryId : internalCategoryId;
+    const exists = categories.some((cat) => cat.id === currentId);
+    if (!exists) {
+      const firstId = categories[0].id;
+      if (onSelectCategory) {
+        onSelectCategory(firstId);
+      } else {
+        setInternalCategoryId(firstId);
+      }
+    }
+  }, [categories, selectedCategoryId, internalCategoryId, onSelectCategory]);
+
+  const activeCategoryId = onSelectCategory ? selectedCategoryId : internalCategoryId;
+  const normalizedQuery = query.trim().toLowerCase();
+
+  const categoryMap = useMemo(() => {
+    const map = new Map();
+    categories.forEach((cat) => map.set(cat.id, cat.name));
+    return map;
+  }, [categories]);
 
   const filteredItems = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
     return items.filter((item) => {
-      if (!item.available) return false;
+      const catName = (categoryMap.get(item.categoryId) || '').toLowerCase();
       const matchesQuery =
-        !normalized ||
-        item.name.toLowerCase().includes(normalized) ||
-        item.description.toLowerCase().includes(normalized);
-      if (normalized) return matchesQuery;
-      return item.categoryId === selectedCategory;
+        !normalizedQuery ||
+        (item.name || '').toLowerCase().includes(normalizedQuery) ||
+        (item.description || '').toLowerCase().includes(normalizedQuery) ||
+        (item.tag || '').toLowerCase().includes(normalizedQuery) ||
+        catName.includes(normalizedQuery);
+
+      if (normalizedQuery) return matchesQuery;
+      return item.categoryId === activeCategoryId;
     });
-  }, [items, selectedCategory, query]);
+  }, [items, activeCategoryId, normalizedQuery, categoryMap]);
 
   const activeCategoryName =
-    categories.find((cat) => cat.id === selectedCategory)?.name || 'Carta';
+    categories.find((cat) => cat.id === activeCategoryId)?.name || 'Carta';
+
+  function handleSelectCategory(catId) {
+    setQuery('');
+    if (onSelectCategory) {
+      onSelectCategory(catId);
+    } else {
+      setInternalCategoryId(catId);
+    }
+    setMobileFiltersOpen(false);
+  }
 
   return (
-    <section id="carta" className="py-12 sm:py-16">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 border-b border-stone-200 pb-6 md:flex-row md:items-end">
+    <section
+      id="carta"
+      style={{ backgroundImage: `url(${fotoMenu})` }}
+      className="relative z-20 scroll-mt-14 bg-surface bg-cover bg-center bg-no-repeat text-on-surface pt-10 pb-12 sm:pt-12 sm:pb-16 shadow-[0_-30px_60px_rgba(0,0,0,0.85)]"
+    >
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        {/* Encabezado de categoría activa + Buscador sin card */}
+        <div className="flex flex-col justify-between gap-4 border-b border-outline-variant pb-5 sm:pb-6 md:flex-row md:items-end">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8B1E1E]">
-              Carta Actualizada
+            <p className="text-xs font-semibold uppercase tracking-widest text-vermilion">
+              Carta Actualizada · {RESTAURANT_CONFIG.brand.chineseTitle}
             </p>
-            <h2 className="font-editorial mt-1 text-3xl font-bold text-stone-900 sm:text-4xl">
-              {query.trim() ? 'Resultados de búsqueda' : activeCategoryName}
+            <h2 className="font-headline mt-1 text-3xl font-bold text-on-surface sm:text-4xl">
+              {normalizedQuery ? 'Resultados de búsqueda' : activeCategoryName}
             </h2>
           </div>
 
-          <div className="relative w-full md:w-72">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-stone-400" />
+          <div className="relative w-full md:w-80">
+            <span
+              aria-hidden="true"
+              className="material-symbols-outlined pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-on-surface-variant text-base"
+            >
+              search
+            </span>
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar plato, arroz, menú..."
-              className="w-full rounded-md border border-stone-300 bg-white py-2 pr-3 pl-9 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#8B1E1E] focus:outline-none"
+              className="w-full rounded-lg border border-outline-variant bg-surface-container-low/95 py-2 pr-3 pl-9 text-sm text-on-surface placeholder:text-outline focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
             />
           </div>
         </div>
 
+        {/* Selector desplegable en móvil con cristal negro */}
+        <div className="mt-4 md:hidden">
+          <button
+            type="button"
+            aria-expanded={mobileFiltersOpen}
+            aria-controls="mobile-category-panel"
+            onClick={() => setMobileFiltersOpen((prev) => !prev)}
+            className="w-full flex items-center justify-between gap-3 rounded-xl border border-white/20 bg-black/65 backdrop-blur-md px-4 py-3 text-left shadow-lg transition-colors hover:border-aged-gold/60"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <span
+                className="material-symbols-outlined text-lg text-aged-gold shrink-0"
+                aria-hidden="true"
+              >
+                tune
+              </span>
+              <div className="flex flex-col min-w-0">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-on-lacquer-deep/75 leading-tight">
+                  Categoría:
+                </span>
+                <span className="mt-0.5 text-sm font-bold text-on-lacquer-deep leading-snug break-words">
+                  {normalizedQuery ? 'Todas (búsqueda)' : activeCategoryName}
+                </span>
+              </div>
+            </div>
+
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-aged-gold shrink-0">
+              <span>{mobileFiltersOpen ? 'Ocultar' : 'Cambiar'}</span>
+              <span
+                className="material-symbols-outlined text-lg transition-transform duration-200"
+                aria-hidden="true"
+              >
+                {mobileFiltersOpen ? 'expand_less' : 'expand_more'}
+              </span>
+            </span>
+          </button>
+
+          {mobileFiltersOpen && (
+            <div
+              id="mobile-category-panel"
+              role="tablist"
+              aria-label="Categorías de la carta"
+              className="mt-2.5 flex flex-wrap gap-2 rounded-xl border border-white/20 bg-black/75 backdrop-blur-md p-3 shadow-xl"
+            >
+              {categories.map((cat) => {
+                const active = !normalizedQuery && cat.id === activeCategoryId;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => handleSelectCategory(cat.id)}
+                    className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                      active
+                        ? 'bg-vermilion text-on-vermilion border border-aged-gold/50 shadow-sm'
+                        : 'border border-white/15 bg-white/10 text-on-lacquer-deep hover:border-aged-gold/60 hover:text-aged-gold'
+                    }`}
+                  >
+                    {cat.name}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Todos los filtros visibles en escritorio con cristal negro */}
         <div
-          className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:px-0"
+          className="hidden md:flex mt-6 flex-wrap gap-2"
           role="tablist"
           aria-label="Categorías de la carta"
         >
           {categories.map((cat) => {
-            const active = !query.trim() && cat.id === selectedCategory;
+            const active = !normalizedQuery && cat.id === activeCategoryId;
             return (
               <button
                 key={cat.id}
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => {
-                  setQuery('');
-                  setSelectedCategory(cat.id);
-                }}
-                className={`shrink-0 rounded-md px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                onClick={() => handleSelectCategory(cat.id)}
+                className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
                   active
-                    ? 'bg-[#8B1E1E] text-white'
-                    : 'border border-stone-200 bg-white text-stone-700 hover:border-[#8B1E1E]/50 hover:text-[#8B1E1E]'
+                    ? 'bg-vermilion text-on-vermilion border border-aged-gold/50 shadow-md'
+                    : 'border border-white/20 bg-black/65 backdrop-blur-md text-on-lacquer-deep hover:border-aged-gold/60 hover:text-aged-gold shadow-sm'
                 }`}
               >
                 {cat.name}
@@ -76,17 +197,79 @@ export function MenuCatalog({ categories, items }) {
           })}
         </div>
 
+        {/* Cards con efecto cristal ahumado negro */}
         {filteredItems.length === 0 ? (
-          <div className="mt-8 rounded-lg border border-stone-200 bg-white p-8 text-center">
-            <p className="text-sm font-medium text-stone-700">
+          <div className="mt-6 sm:mt-8 rounded-2xl border border-white/20 bg-black/65 backdrop-blur-md p-8 text-center shadow-xl">
+            <p className="text-sm font-medium text-on-lacquer-deep/85">
               No encontramos platos que coincidan con tu búsqueda.
             </p>
+            {normalizedQuery && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                className="mt-3 rounded-lg bg-vermilion px-4 py-2 text-xs font-semibold text-on-vermilion"
+              >
+                Limpiar búsqueda
+              </button>
+            )}
           </div>
         ) : (
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-            {filteredItems.map((item) => (
-              <DishCard key={item.id} item={item} />
-            ))}
+          <div className="mt-6 sm:mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5 items-stretch">
+            {filteredItems.map((item) => {
+              const isAvailable = item.available !== false;
+              const badgeText =
+                item.tag || (normalizedQuery ? categoryMap.get(item.categoryId) : '');
+
+              return (
+                <article
+                  key={item.id}
+                  className="relative overflow-hidden flex h-full flex-col justify-between rounded-2xl border border-white/20 bg-gradient-to-br from-white/[0.12] via-black/65 to-black/80 backdrop-blur-md p-4 sm:p-5 shadow-xl transition-all duration-200 hover:-translate-y-0.5 hover:border-aged-gold/65 hover:from-white/[0.16] hover:to-black/85"
+                >
+                  <div className="min-w-0">
+                    {item.imageUrl && (
+                      <div className="mb-3.5 aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/15 bg-black/50">
+                        <img
+                          src={item.imageUrl}
+                          alt={item.name}
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    )}
+
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="font-headline text-xl font-bold leading-snug text-on-lacquer-deep break-words">
+                        {item.name}
+                      </h3>
+                      {badgeText && (
+                        <span className="shrink-0 rounded-md border border-aged-gold/40 bg-aged-gold/15 px-2 py-0.5 text-[11px] font-semibold text-aged-gold">
+                          {badgeText}
+                        </span>
+                      )}
+                    </div>
+
+                    {item.description && (
+                      <p className="mt-2 text-xs leading-relaxed text-on-lacquer-deep/80 sm:text-sm break-words">
+                        {item.description}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/15 pt-3">
+                    <span
+                      className={`text-xs font-semibold shrink-0 ${
+                        isAvailable ? 'text-emerald-400' : 'text-rose-400'
+                      }`}
+                    >
+                      {isAvailable ? 'Disponible' : 'Agotado'}
+                    </span>
+                    <span className="tabular-nums text-base font-bold text-aged-gold text-right">
+                      {formatCLP(item.price)}
+                    </span>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </div>
