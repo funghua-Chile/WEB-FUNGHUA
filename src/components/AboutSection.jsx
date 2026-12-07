@@ -1,8 +1,11 @@
+import salonPrincipalImg from '../assets/salonPrincipal.webp';
+import wokImg from '../assets/wok.webp';
+import nidosImg from '../assets/nidos.webp';
 import { RESTAURANT_CONFIG } from '../config/restaurant.config';
 
 const GALLERY_PHOTOS = [
   {
-    src: '/src/assets/salonPrincipal.webp',
+    src: salonPrincipalImg,
     badge: 'Salón',
     titleKey: 'galleryPhoto1Title',
     subtitleKey: 'galleryPhoto1Subtitle',
@@ -10,7 +13,7 @@ const GALLERY_PHOTOS = [
     defaultSubtitle: 'Ambiente familiar y cálido en Antofagasta',
   },
   {
-    src: '/src/assets/wok.webp',
+    src: wokImg,
     badge: 'Wok en vivo',
     titleKey: 'galleryPhoto2Title',
     subtitleKey: 'galleryPhoto2Subtitle',
@@ -18,7 +21,7 @@ const GALLERY_PHOTOS = [
     defaultSubtitle: 'Cocción a fuego vivo con ingredientes frescos',
   },
   {
-    src: '/src/assets/nidos.webp',
+    src: nidosImg,
     badge: 'Especialidad',
     titleKey: 'galleryPhoto3Title',
     subtitleKey: 'galleryPhoto3Subtitle',
