@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { AboutAndLocation } from './components/AboutAndLocation';
+import { AboutSection } from './components/AboutSection';
+import { LocationSection } from './components/LocationSection';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
 import { MenuCatalog } from './components/MenuCatalog';
@@ -172,11 +173,14 @@ export default function App() {
             onSelectCategory={setSelectedCategoryId}
             siteContent={siteContent}
           />
-          <AboutAndLocation
-            siteContent={siteContent}
-            onSelectOffers={handleSelectOffersCategory}
-          />
         </div>
+
+        {/* CAPA 4 & 5: Nosotros y Ubicación separados */}
+        <AboutSection
+          siteContent={siteContent}
+          onSelectOffers={handleSelectOffersCategory}
+        />
+        <LocationSection siteContent={siteContent} />
       </main>
 
       <Footer siteContent={siteContent} />

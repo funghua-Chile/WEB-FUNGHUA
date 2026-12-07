@@ -9,14 +9,6 @@ export function Footer({ siteContent }) {
     ...siteContent,
   };
 
-  const whatsappMessage =
-    content.footerWhatsappMessage ||
-    'Hola Restaurant Fung Hua, quisiera consultar por la carta, menús familiares o disponibilidad.';
-
-  const whatsappUrl = `https://wa.me/${RESTAURANT_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent(
-    whatsappMessage
-  )}`;
-
   const descriptionText =
     content.footerDescription ||
     'Alta cocina china tradicional en el corazón de Antofagasta. Calidad, fuego de wok y hospitalidad familiar.';
@@ -26,9 +18,6 @@ export function Footer({ siteContent }) {
 
   const addressText =
     content.footerAddressText || RESTAURANT_CONFIG.contact.address;
-
-  const whatsappButtonLabel =
-    content.footerWhatsappLabel || 'WhatsApp Directo';
 
   const copyrightText =
     content.footerCopyright ||
@@ -60,19 +49,7 @@ export function Footer({ siteContent }) {
           ))}
         </div>
 
-        <div className="flex flex-col gap-4 md:items-end">
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-jade text-on-jade hover:opacity-90 transition-opacity text-xs font-semibold"
-          >
-            <span className="material-symbols-outlined text-base" aria-hidden="true">
-              chat
-            </span>
-            <span>{whatsappButtonLabel}</span>
-          </a>
-
+        <div className="flex flex-col gap-4 md:items-end md:justify-end">
           <p className="text-xs text-on-lacquer-deep/60">
             {copyrightText}
           </p>
