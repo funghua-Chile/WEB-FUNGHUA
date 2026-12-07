@@ -143,38 +143,38 @@ export function LocationSection({ siteContent }) {
   return (
     <section
       id="ubicacion"
-      className="scroll-mt-14 bg-surface-container-low text-on-surface px-4 py-10 sm:px-6 sm:py-12 lg:px-10 lg:py-12 xl:px-12 xl:py-14 border-t border-outline-variant"
+      className="scroll-mt-20 bg-surface-container-low text-on-surface px-4 py-10 sm:px-6 sm:py-11 lg:px-10 lg:py-8 xl:px-12 xl:py-10 border-t border-outline-variant"
     >
-      <div className="mx-auto max-w-7xl grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-12 items-stretch">
-        <div className="lg:col-span-5 p-5 sm:p-6 lg:p-6 xl:p-8 rounded-2xl bg-surface-container border border-outline-variant flex flex-col justify-between gap-5 sm:gap-6">
-          <div className="flex flex-col gap-4 sm:gap-5">
+      <div className="mx-auto max-w-7xl grid grid-cols-1 gap-5 sm:gap-7 lg:grid-cols-12 lg:gap-7 items-stretch">
+        <div className="lg:col-span-5 p-5 sm:p-6 lg:p-5 xl:p-6 rounded-2xl bg-surface-container border border-outline-variant flex flex-col justify-between gap-4 sm:gap-5 lg:gap-4">
+          <div className="flex flex-col gap-3.5 sm:gap-4 lg:gap-3">
             <div>
               <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-vermilion">
                 {locationEyebrowText}
               </p>
-              <h2 className="font-headline text-2xl sm:text-3xl xl:text-4xl font-semibold text-on-surface mt-1">
+              <h2 className="font-headline text-2xl sm:text-3xl xl:text-[34px] font-semibold text-on-surface mt-0.5 leading-tight">
                 {locationTitleText}
               </h2>
-              <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
+              <p className="text-xs sm:text-[13px] leading-relaxed text-on-surface-variant mt-1">
                 {locationSubtitleText}
               </p>
             </div>
 
             <div className="flex items-start gap-3">
-              <PinIcon className="w-5 h-5 text-vermilion mt-0.5 shrink-0" />
+              <PinIcon className="w-[18px] h-[18px] text-vermilion mt-0.5 shrink-0" />
               <div>
-                <p className="text-xs sm:text-sm font-semibold text-on-surface">{locationAddressLabel}</p>
-                <p className="text-xs sm:text-sm text-on-surface-variant">
+                <p className="text-xs sm:text-[13px] font-semibold text-on-surface">{locationAddressLabel}</p>
+                <p className="text-xs sm:text-[13px] text-on-surface-variant leading-snug">
                   {RESTAURANT_CONFIG.contact.address} ({RESTAURANT_CONFIG.contact.cornerReference}).
                 </p>
               </div>
             </div>
 
             <div className="flex items-start gap-3">
-              <ClockIcon className="w-5 h-5 text-vermilion mt-0.5 shrink-0" />
+              <ClockIcon className="w-[18px] h-[18px] text-vermilion mt-0.5 shrink-0" />
               <div>
-                <p className="text-xs sm:text-sm font-semibold text-on-surface">{locationHoursLabel}</p>
-                <ul className="mt-1 flex flex-col gap-1 text-xs sm:text-sm text-on-surface-variant">
+                <p className="text-xs sm:text-[13px] font-semibold text-on-surface">{locationHoursLabel}</p>
+                <ul className="mt-0.5 flex flex-col gap-0.5 text-xs sm:text-[13px] text-on-surface-variant leading-snug">
                   {RESTAURANT_CONFIG.schedule.map((item) => (
                     <li key={item.id}>
                       <span className="font-medium text-on-surface">{item.days}:</span>{' '}
@@ -186,10 +186,10 @@ export function LocationSection({ siteContent }) {
             </div>
 
             <div className="flex items-start gap-3">
-              <PhoneIcon className="w-5 h-5 text-vermilion mt-0.5 shrink-0" />
+              <PhoneIcon className="w-[18px] h-[18px] text-vermilion mt-0.5 shrink-0" />
               <div>
-                <p className="text-xs sm:text-sm font-semibold text-on-surface">{locationPhonesLabel}</p>
-                <p className="text-xs sm:text-sm text-on-surface-variant tabular-nums">
+                <p className="text-xs sm:text-[13px] font-semibold text-on-surface">{locationPhonesLabel}</p>
+                <p className="text-xs sm:text-[13px] text-on-surface-variant tabular-nums">
                   {RESTAURANT_CONFIG.contact.phoneDisplay} /{' '}
                   {RESTAURANT_CONFIG.contact.landlineDisplay}
                 </p>
@@ -197,14 +197,14 @@ export function LocationSection({ siteContent }) {
             </div>
 
             <div className="flex items-start gap-3">
-              <InstagramIcon className="w-5 h-5 text-vermilion mt-0.5 shrink-0" />
+              <InstagramIcon className="w-[18px] h-[18px] text-vermilion mt-0.5 shrink-0" />
               <div>
-                <p className="text-xs sm:text-sm font-semibold text-on-surface">{locationInstagramLabel}</p>
+                <p className="text-xs sm:text-[13px] font-semibold text-on-surface">{locationInstagramLabel}</p>
                 <a
                   href={RESTAURANT_CONFIG.contact.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs sm:text-sm font-medium text-vermilion hover:underline"
+                  className="text-xs sm:text-[13px] font-medium text-vermilion hover:underline"
                 >
                   {RESTAURANT_CONFIG.contact.instagramHandle}
                 </a>
@@ -212,12 +212,12 @@ export function LocationSection({ siteContent }) {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-4 border-t border-outline-variant">
+          <div className="flex flex-wrap items-center gap-2.5 pt-3.5 border-t border-outline-variant">
             <a
               href={whatsappPromoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg bg-jade text-on-jade hover:opacity-95 transition-opacity text-xs sm:text-sm font-semibold"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-jade text-on-jade hover:opacity-95 transition-opacity text-xs sm:text-[13px] font-semibold"
             >
               <MessageIcon className="w-4 h-4 shrink-0" />
               <span>{locationWhatsappCta}</span>
@@ -227,7 +227,7 @@ export function LocationSection({ siteContent }) {
               href={mapsExternalUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg border border-outline text-on-surface hover:bg-surface-container-highest transition-colors text-xs sm:text-sm font-semibold"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-outline text-on-surface hover:bg-surface-container-highest transition-colors text-xs sm:text-[13px] font-semibold"
             >
               <NavigationIcon className="w-4 h-4 shrink-0" />
               <span>{locationMapsCta}</span>
@@ -236,13 +236,13 @@ export function LocationSection({ siteContent }) {
         </div>
 
         {/* Google Maps real integrado */}
-        <div className="lg:col-span-7 min-h-[320px] sm:min-h-[360px] lg:min-h-[380px] xl:min-h-[420px] rounded-2xl bg-surface-container border border-outline-variant overflow-hidden shadow-sm">
+        <div className="lg:col-span-7 min-h-[290px] sm:min-h-[340px] lg:min-h-[350px] xl:min-h-[380px] rounded-2xl bg-surface-container border border-outline-variant overflow-hidden shadow-sm">
           <iframe
             title={`Ubicación de ${RESTAURANT_CONFIG.brand.fullName} en Google Maps`}
             src={mapEmbedSrc}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
-            className="w-full h-full min-h-[320px] sm:min-h-[360px] lg:min-h-[380px] xl:min-h-[420px] border-0"
+            className="w-full h-full min-h-[290px] sm:min-h-[340px] lg:min-h-[350px] xl:min-h-[380px] border-0"
           />
         </div>
       </div>

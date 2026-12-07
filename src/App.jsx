@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
-import { LocationSection } from './components/LocationSection';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
+import { LocationSection } from './components/LocationSection';
 import { MenuCatalog } from './components/MenuCatalog';
 import { Navbar } from './components/Navbar';
+import { WhatsappFloatButton } from './components/WhatsappFloatButton';
 import { RESTAURANT_CONFIG } from './config/restaurant.config';
 import { AdminPage } from './pages/AdminPage';
 import { menuRepository } from './services/menuRepository';
@@ -175,7 +176,7 @@ export default function App() {
           />
         </div>
 
-        {/* CAPA 4 & 5: Nosotros y Ubicación separados */}
+        {/* CAPA 4 & 5: Nosotros y Ubicación */}
         <AboutSection
           siteContent={siteContent}
           onSelectOffers={handleSelectOffersCategory}
@@ -186,20 +187,10 @@ export default function App() {
       <Footer siteContent={siteContent} />
 
       {showWhatsappFloat && (
-        <a
+        <WhatsappFloatButton
           href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Consultar por WhatsApp a Restaurant Fung Hua"
-          className="fixed bottom-6 right-6 z-30 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-jade text-on-jade border border-aged-gold/50 shadow-xl hover:opacity-95 transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aged-gold"
-        >
-          <span className="material-symbols-outlined text-lg" aria-hidden="true">
-            chat
-          </span>
-          <span className="text-xs font-semibold hidden sm:inline">
-            {whatsappFloatLabel}
-          </span>
-        </a>
+          label={whatsappFloatLabel}
+        />
       )}
     </div>
   );

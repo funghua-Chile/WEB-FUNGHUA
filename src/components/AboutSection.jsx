@@ -71,23 +71,23 @@ export function AboutSection({ siteContent, onSelectOffers }) {
   return (
     <section
       id="nosotros"
-      className="relative overflow-hidden scroll-mt-14 bg-lacquer-deep text-on-lacquer-deep px-4 py-10 sm:px-6 sm:py-12 lg:px-10 lg:py-11 xl:px-12 xl:py-14"
+      className="relative overflow-hidden scroll-mt-20 bg-lacquer-deep text-on-lacquer-deep px-4 py-10 sm:px-6 sm:py-11 lg:px-10 lg:py-8 xl:px-12 xl:py-10"
     >
       <div
-        className="pointer-events-none absolute -left-32 -top-32 h-72 w-72 lg:h-96 lg:w-96 rounded-full bg-aged-gold/10 blur-3xl"
+        className="pointer-events-none absolute -left-32 -top-32 h-72 w-72 lg:h-80 lg:w-80 rounded-full bg-aged-gold/10 blur-3xl"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute -bottom-32 -right-24 h-64 w-64 lg:h-80 lg:w-80 rounded-full bg-vermilion/10 blur-3xl"
+        className="pointer-events-none absolute -bottom-32 -right-24 h-64 w-64 lg:h-72 lg:w-72 rounded-full bg-vermilion/10 blur-3xl"
         aria-hidden="true"
       />
 
-      <div className="relative mx-auto max-w-7xl space-y-6 sm:space-y-8 lg:space-y-7 xl:space-y-9">
+      <div className="relative mx-auto max-w-7xl space-y-6 sm:space-y-7 lg:space-y-5 xl:space-y-6">
         {/* Encabezado editorial + Ledger de métricas */}
-        <div className="grid grid-cols-1 items-center gap-6 sm:gap-8 lg:grid-cols-12 lg:gap-8 xl:gap-10">
-          <div className="space-y-3 sm:space-y-3.5 lg:col-span-7">
+        <div className="grid grid-cols-1 items-center gap-5 sm:gap-7 lg:grid-cols-12 lg:gap-8">
+          <div className="space-y-2.5 sm:space-y-3 lg:col-span-7">
             <div className="flex items-center gap-2.5 sm:gap-3">
-              <span className="inline-flex h-6 items-center rounded border border-vermilion/50 bg-vermilion/20 px-2 text-xs font-semibold tracking-widest text-aged-gold">
+              <span className="inline-flex h-5 sm:h-6 items-center rounded border border-vermilion/50 bg-vermilion/20 px-2 text-[11px] sm:text-xs font-semibold tracking-widest text-aged-gold">
                 {RESTAURANT_CONFIG.brand.chineseTitle}
               </span>
               <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] sm:tracking-[0.2em] text-aged-gold">
@@ -99,11 +99,11 @@ export function AboutSection({ siteContent, onSelectOffers }) {
               />
             </div>
 
-            <h2 className="font-headline text-3xl sm:text-4xl lg:text-[42px] xl:text-5xl font-semibold leading-[1.1] tracking-tight text-on-lacquer-deep text-balance">
+            <h2 className="font-headline text-3xl sm:text-4xl lg:text-[38px] xl:text-[44px] font-semibold leading-[1.08] tracking-tight text-on-lacquer-deep text-balance">
               {aboutTitleText}
             </h2>
 
-            <p className="max-w-2xl text-sm sm:text-base leading-relaxed text-on-lacquer-deep/85 text-pretty">
+            <p className="max-w-2xl text-sm sm:text-[15px] leading-relaxed text-on-lacquer-deep/85 text-pretty">
               {aboutDescriptionText}
             </p>
           </div>
@@ -113,9 +113,9 @@ export function AboutSection({ siteContent, onSelectOffers }) {
               {statsList.map((stat) => (
                 <div
                   key={stat.id}
-                  className="flex items-baseline justify-between gap-4 px-4 py-3 sm:px-5 sm:py-3.5 xl:px-6 xl:py-4"
+                  className="flex items-baseline justify-between gap-4 px-4 py-2.5 sm:px-5 sm:py-3 xl:px-6 xl:py-3"
                 >
-                  <span className="font-headline text-2xl sm:text-3xl xl:text-4xl font-semibold tracking-tight text-aged-gold tabular-nums">
+                  <span className="font-headline text-2xl sm:text-[28px] xl:text-3xl font-semibold tracking-tight text-aged-gold tabular-nums">
                     {stat.value}
                   </span>
                   <span className="text-right text-xs sm:text-sm font-medium text-on-lacquer-charcoal/85">
@@ -129,15 +129,15 @@ export function AboutSection({ siteContent, onSelectOffers }) {
 
         {/* Promoción destacada editable */}
         {content.promoBannerActive !== false && (
-          <div className="flex flex-col gap-4 rounded-2xl border border-aged-gold/30 bg-lacquer-charcoal p-4 sm:p-5 lg:px-6 lg:py-4 shadow-lg lg:flex-row lg:items-center lg:justify-between lg:gap-6">
-            <div className="max-w-3xl space-y-1.5">
-              <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-vermilion px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-on-vermilion">
+          <div className="flex flex-col gap-3.5 rounded-2xl border border-aged-gold/30 bg-lacquer-charcoal p-4 sm:p-5 lg:px-5 lg:py-3.5 shadow-lg lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+            <div className="max-w-3xl space-y-1">
+              <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-vermilion px-2.5 py-0.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-on-vermilion">
                 <span className="material-symbols-outlined text-xs text-aged-gold" aria-hidden="true">
                   local_fire_department
                 </span>
                 <span>{promoBadgeText}</span>
               </span>
-              <h3 className="font-headline text-xl sm:text-2xl font-semibold text-on-lacquer-charcoal">
+              <h3 className="font-headline text-lg sm:text-xl font-semibold text-on-lacquer-charcoal">
                 {promoTitleText}
               </h3>
               <p className="text-xs sm:text-sm leading-relaxed text-on-lacquer-charcoal/80">
@@ -145,11 +145,11 @@ export function AboutSection({ siteContent, onSelectOffers }) {
               </p>
             </div>
 
-            <div className="flex shrink-0 flex-wrap items-center gap-2.5 sm:gap-3">
+            <div className="flex shrink-0 flex-wrap items-center gap-2.5">
               <a
                 href="#carta"
                 onClick={() => onSelectOffers?.()}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-aged-gold px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs font-semibold text-on-aged-gold hover:bg-aged-gold-soft transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-aged-gold px-3.5 py-2 text-xs font-semibold text-on-aged-gold hover:bg-aged-gold-soft transition-colors"
               >
                 <span>{promoOffersCtaText}</span>
                 <span className="material-symbols-outlined text-sm" aria-hidden="true">
@@ -160,7 +160,7 @@ export function AboutSection({ siteContent, onSelectOffers }) {
                 href={whatsappPromoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-aged-gold/60 px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs font-semibold text-aged-gold hover:bg-aged-gold hover:text-on-aged-gold transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-aged-gold/60 px-3.5 py-2 text-xs font-semibold text-aged-gold hover:bg-aged-gold hover:text-on-aged-gold transition-colors"
               >
                 <span>{promoWhatsappCtaText}</span>
               </a>
@@ -169,7 +169,7 @@ export function AboutSection({ siteContent, onSelectOffers }) {
         )}
 
         {/* Galería de 3 columnas estilo editorial */}
-        <div className="grid grid-cols-1 items-stretch gap-4 sm:gap-5 md:grid-cols-3 lg:gap-6">
+        <div className="grid grid-cols-1 items-stretch gap-4 sm:gap-5 md:grid-cols-3 lg:gap-5">
           {GALLERY_PHOTOS.map((photo) => {
             const photoTitle = content[photo.titleKey] || photo.defaultTitle;
             const photoSubtitle = content[photo.subtitleKey] || photo.defaultSubtitle;
@@ -179,7 +179,7 @@ export function AboutSection({ siteContent, onSelectOffers }) {
                 key={photo.titleKey}
                 className="group flex flex-col overflow-hidden rounded-2xl border border-aged-gold/15 bg-lacquer-charcoal transition-colors duration-300 hover:border-aged-gold/40"
               >
-                <div className="relative aspect-[16/10] lg:aspect-[4/3] w-full overflow-hidden bg-lacquer-deep">
+                <div className="relative aspect-[16/10] lg:aspect-[16/9] w-full overflow-hidden bg-lacquer-deep">
                   <img
                     src={photo.src}
                     alt={`${photoTitle} — ${photoSubtitle}`}
@@ -190,17 +190,17 @@ export function AboutSection({ siteContent, onSelectOffers }) {
                     className="pointer-events-none absolute inset-0 bg-gradient-to-t from-lacquer-charcoal via-lacquer-deep/10 to-transparent"
                     aria-hidden="true"
                   />
-                  <span className="absolute left-3 top-3 sm:left-4 sm:top-4 rounded-full border border-aged-gold/30 bg-lacquer-deep/85 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.14em] text-aged-gold">
+                  <span className="absolute left-3 top-3 sm:left-3.5 sm:top-3.5 rounded-full border border-aged-gold/30 bg-lacquer-deep/85 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.14em] text-aged-gold">
                     {photo.badge}
                   </span>
                 </div>
 
-                <div className="flex flex-1 flex-col justify-between gap-1.5 px-4 pb-4 pt-2.5 sm:px-5 sm:pb-5 sm:pt-3">
-                  <div className="space-y-1">
-                    <h3 className="font-headline text-lg sm:text-xl xl:text-2xl font-semibold leading-snug text-on-lacquer-charcoal">
+                <div className="flex flex-1 flex-col justify-between gap-1 px-4 pb-3.5 pt-2.5 sm:px-5 sm:pb-4 sm:pt-3">
+                  <div className="space-y-0.5">
+                    <h3 className="font-headline text-lg sm:text-xl font-semibold leading-snug text-on-lacquer-charcoal">
                       {photoTitle}
                     </h3>
-                    <p className="text-xs sm:text-sm leading-relaxed text-on-lacquer-charcoal/80 text-pretty">
+                    <p className="text-xs sm:text-[13px] leading-relaxed text-on-lacquer-charcoal/80 text-pretty">
                       {photoSubtitle}
                     </p>
                   </div>
