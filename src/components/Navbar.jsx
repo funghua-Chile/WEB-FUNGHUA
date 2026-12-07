@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react';
 import { RESTAURANT_CONFIG } from '../config/restaurant.config';
 
-export function Navbar() {
+export function Navbar({ siteContent }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
-useEffect(() => {
+  const content = {
+    ...RESTAURANT_CONFIG.defaultSiteContent,
+    ...siteContent,
+  };
+
+  useEffect(() => {
     function handleScroll() {
       const heroEl = document.getElementById('hero');
       const threshold = heroEl ? Math.max(80, heroEl.offsetHeight - 180) : 320;
@@ -22,10 +27,13 @@ useEffect(() => {
     };
   }, []);
 
-  
   const textLegibilityClass = !isScrolled
     ? 'drop-shadow-[0_1px_8px_rgba(0,0,0,0.85)]'
     : '';
+
+  const brandLabel = content.navBrandLabel || RESTAURANT_CONFIG.brand.name;
+  const subLabel =
+    content.navSubLabel || `${RESTAURANT_CONFIG.brand.city} · Desde 1998`;
 
   return (
     <>
@@ -36,16 +44,16 @@ useEffect(() => {
             : 'bg-transparent border-b border-transparent'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-5 md:px-8 h-20 flex items-center justify-between gap-4">
+        <div className="w-full px-5 sm:px-8 lg:px-10 h-20 flex items-center justify-between gap-4">
           <a
             href="#hero"
             className={`flex flex-col shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aged-gold rounded-lg ${textLegibilityClass}`}
           >
             <span className="text-sm sm:text-base font-bold text-aged-gold tracking-wider">
-              {RESTAURANT_CONFIG.brand.name} · {RESTAURANT_CONFIG.brand.chineseTitle}
+              {brandLabel} · {RESTAURANT_CONFIG.brand.chineseTitle}
             </span>
             <span className="text-xs text-on-lacquer-deep/90">
-              {RESTAURANT_CONFIG.brand.city} · Desde 1998
+              {subLabel}
             </span>
           </a>
 
@@ -57,19 +65,19 @@ useEffect(() => {
               href="#carta"
               className="text-sm font-semibold text-on-lacquer-deep hover:text-aged-gold transition-colors duration-150"
             >
-              Carta
+              {content.navLinkMenu || 'Carta'}
             </a>
             <a
               href="#nosotros"
               className="text-sm font-semibold text-on-lacquer-deep hover:text-aged-gold transition-colors duration-150"
             >
-              Nosotros
+              {content.navLinkAbout || 'Nosotros'}
             </a>
             <a
               href="#ubicacion"
               className="text-sm font-semibold text-on-lacquer-deep hover:text-aged-gold transition-colors duration-150"
             >
-              Ubicación
+              {content.navLinkLocation || 'Ubicación'}
             </a>
           </nav>
 
@@ -92,7 +100,7 @@ useEffect(() => {
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-outline/40">
                 <h2 className="font-headline text-xl font-semibold text-aged-gold">
-                  Menú {RESTAURANT_CONFIG.brand.name}
+                  {content.navMobileMenuTitle || `Menú ${brandLabel}`}
                 </h2>
                 <button
                   type="button"
@@ -112,27 +120,27 @@ useEffect(() => {
                   onClick={() => setMobileOpen(false)}
                   className="text-lg font-semibold text-on-lacquer-deep hover:text-aged-gold py-1.5 border-b border-outline/20"
                 >
-                  Carta Digital
+                  {content.navMobileLinkMenu || 'Carta Digital'}
                 </a>
                 <a
                   href="#nosotros"
                   onClick={() => setMobileOpen(false)}
                   className="text-lg font-semibold text-on-lacquer-deep hover:text-aged-gold py-1.5 border-b border-outline/20"
                 >
-                  Nosotros y Galería
+                  {content.navMobileLinkAbout || 'Nosotros y Galería'}
                 </a>
                 <a
                   href="#ubicacion"
                   onClick={() => setMobileOpen(false)}
                   className="text-lg font-semibold text-on-lacquer-deep hover:text-aged-gold py-1.5 border-b border-outline/20"
                 >
-                  Ubicación y Horarios
+                  {content.navMobileLinkLocation || 'Ubicación y Horarios'}
                 </a>
               </nav>
             </div>
 
             <p className="text-xs text-on-lacquer-deep/70">
-              {RESTAURANT_CONFIG.contact.address}
+              {content.navMobileAddress || RESTAURANT_CONFIG.contact.address}
             </p>
           </div>
         </div>

@@ -23,6 +23,11 @@ export default function App() {
   const [isAdminRoute, setIsAdminRoute] = useState(isAdminPath);
   const [showWhatsappFloat, setShowWhatsappFloat] = useState(false);
 
+  const content = {
+    ...RESTAURANT_CONFIG.defaultSiteContent,
+    ...siteContent,
+  };
+
   useEffect(() => {
     function handlePopState() {
       setIsAdminRoute(isAdminPath());
@@ -36,7 +41,7 @@ export default function App() {
 
     async function loadData() {
       try {
-        const [cats, menu, content] = await Promise.all([
+        const [cats, menu, contentData] = await Promise.all([
           menuRepository.getCategories(),
           menuRepository.getMenuItems(),
           menuRepository.getSiteContent(),
@@ -45,7 +50,7 @@ export default function App() {
         if (!active) return;
         setCategories(cats);
         setItems(menu);
-        setSiteContent(content);
+        setSiteContent(contentData);
       } finally {
         if (active) setLoading(false);
       }
@@ -108,18 +113,29 @@ export default function App() {
     setSelectedCategoryId(offersCat ? offersCat.id : 'todas');
   }
 
+  const whatsappFloatMessage =
+    content.whatsappFloatMessage ||
+    'Hola Restaurant Fung Hua, quisiera consultar por la carta, menús familiares o disponibilidad.';
+
   const whatsappUrl = `https://wa.me/${RESTAURANT_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent(
-    'Hola Restaurant Fung Hua, quisiera consultar por la carta, menús familiares o disponibilidad.'
+    whatsappFloatMessage
   )}`;
+
+  const whatsappFloatLabel = content.whatsappFloatLabel || 'WhatsApp';
+  const loadingBrandTitle =
+    content.loadingBrandTitle ||
+    `${RESTAURANT_CONFIG.brand.fullName} · ${RESTAURANT_CONFIG.brand.chineseTitle}`;
+  const loadingMessage =
+    content.loadingMessage || 'Cargando carta tradicional...';
 
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-lacquer-deep text-on-lacquer-deep font-body text-sm">
         <div className="flex flex-col items-center gap-3">
           <span className="font-headline text-2xl font-bold text-aged-gold">
-            {RESTAURANT_CONFIG.brand.fullName} · {RESTAURANT_CONFIG.brand.chineseTitle}
+            {loadingBrandTitle}
           </span>
-          <span className="text-on-lacquer-deep/80">Cargando carta tradicional...</span>
+          <span className="text-on-lacquer-deep/80">{loadingMessage}</span>
         </div>
       </div>
     );
@@ -140,9 +156,9 @@ export default function App() {
     );
   }
 
-return (
+  return (
     <div className="min-h-screen flex flex-col overflow-x-clip bg-surface text-on-surface font-body">
-      <Navbar onOpenAdmin={() => setAdminOpen(true)} />
+      <Navbar siteContent={siteContent} />
 
       <main className="flex-1">
         <HeroSection siteContent={siteContent} />
@@ -154,6 +170,7 @@ return (
             items={items}
             selectedCategoryId={selectedCategoryId}
             onSelectCategory={setSelectedCategoryId}
+            siteContent={siteContent}
           />
           <AboutAndLocation
             siteContent={siteContent}
@@ -162,7 +179,7 @@ return (
         </div>
       </main>
 
-      <Footer />
+      <Footer siteContent={siteContent} />
 
       {showWhatsappFloat && (
         <a
@@ -175,7 +192,9 @@ return (
           <span className="material-symbols-outlined text-lg" aria-hidden="true">
             chat
           </span>
-          <span className="text-xs font-semibold hidden sm:inline">WhatsApp</span>
+          <span className="text-xs font-semibold hidden sm:inline">
+            {whatsappFloatLabel}
+          </span>
         </a>
       )}
     </div>

@@ -11,11 +11,17 @@ export function MenuCatalog({
   items = [],
   selectedCategoryId,
   onSelectCategory,
+  siteContent,
 }) {
   const defaultCatId = categories[0]?.id || 'ofertas';
   const [internalCategoryId, setInternalCategoryId] = useState(defaultCatId);
   const [query, setQuery] = useState('');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  const content = {
+    ...RESTAURANT_CONFIG.defaultSiteContent,
+    ...siteContent,
+  };
 
   useEffect(() => {
     if (!categories.length) return;
@@ -58,6 +64,30 @@ export function MenuCatalog({
   const activeCategoryName =
     categories.find((cat) => cat.id === activeCategoryId)?.name || 'Carta';
 
+  const menuEyebrowLabel =
+    content.menuEyebrow || 'Carta Actualizada';
+  const searchPlaceholderText =
+    content.menuSearchPlaceholder || 'Buscar plato, arroz, menú...';
+  const searchResultsTitle =
+    content.menuSearchResultsTitle || 'Resultados de búsqueda';
+  const mobileCategoryPrefix =
+    content.menuMobileCategoryLabel || 'Categoría:';
+  const mobileAllSearchLabel =
+    content.menuMobileAllSearchLabel || 'Todas (búsqueda)';
+  const mobileExpandLabel =
+    content.menuMobileExpandLabel || 'Cambiar';
+  const mobileCollapseLabel =
+    content.menuMobileCollapseLabel || 'Ocultar';
+  const emptyMessageText =
+    content.menuEmptyMessage ||
+    'No encontramos platos que coincidan con tu búsqueda.';
+  const clearSearchLabel =
+    content.menuClearSearchLabel || 'Limpiar búsqueda';
+  const availableLabel =
+    content.menuAvailableLabel || 'Disponible';
+  const soldOutLabel =
+    content.menuSoldOutLabel || 'Agotado';
+
   function handleSelectCategory(catId) {
     setQuery('');
     if (onSelectCategory) {
@@ -79,10 +109,10 @@ export function MenuCatalog({
         <div className="flex flex-col justify-between gap-4 border-b border-outline-variant pb-5 sm:pb-6 md:flex-row md:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-vermilion">
-              Carta Actualizada · {RESTAURANT_CONFIG.brand.chineseTitle}
+              {menuEyebrowLabel} · {RESTAURANT_CONFIG.brand.chineseTitle}
             </p>
-            <h2 className="font-headline mt-1 text-3xl font-bold text-on-surface sm:text-4xl">
-              {normalizedQuery ? 'Resultados de búsqueda' : activeCategoryName}
+            <h2 className="font-headline mt-1 text-3xl font-bold text-white sm:text-4xl">
+              {normalizedQuery ? searchResultsTitle : activeCategoryName}
             </h2>
           </div>
 
@@ -97,7 +127,7 @@ export function MenuCatalog({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar plato, arroz, menú..."
+              placeholder={searchPlaceholderText}
               className="w-full rounded-lg border border-outline-variant bg-surface-container-low/95 py-2 pr-3 pl-9 text-sm text-on-surface placeholder:text-outline focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
             />
           </div>
@@ -121,16 +151,16 @@ export function MenuCatalog({
               </span>
               <div className="flex flex-col min-w-0">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-on-lacquer-deep/75 leading-tight">
-                  Categoría:
+                  {mobileCategoryPrefix}
                 </span>
                 <span className="mt-0.5 text-sm font-bold text-on-lacquer-deep leading-snug break-words">
-                  {normalizedQuery ? 'Todas (búsqueda)' : activeCategoryName}
+                  {normalizedQuery ? mobileAllSearchLabel : activeCategoryName}
                 </span>
               </div>
             </div>
 
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-aged-gold shrink-0">
-              <span>{mobileFiltersOpen ? 'Ocultar' : 'Cambiar'}</span>
+              <span>{mobileFiltersOpen ? mobileCollapseLabel : mobileExpandLabel}</span>
               <span
                 className="material-symbols-outlined text-lg transition-transform duration-200"
                 aria-hidden="true"
@@ -201,7 +231,7 @@ export function MenuCatalog({
         {filteredItems.length === 0 ? (
           <div className="mt-6 sm:mt-8 rounded-2xl border border-white/20 bg-black/65 backdrop-blur-md p-8 text-center shadow-xl">
             <p className="text-sm font-medium text-on-lacquer-deep/85">
-              No encontramos platos que coincidan con tu búsqueda.
+              {emptyMessageText}
             </p>
             {normalizedQuery && (
               <button
@@ -209,7 +239,7 @@ export function MenuCatalog({
                 onClick={() => setQuery('')}
                 className="mt-3 rounded-lg bg-vermilion px-4 py-2 text-xs font-semibold text-on-vermilion"
               >
-                Limpiar búsqueda
+                {clearSearchLabel}
               </button>
             )}
           </div>
@@ -261,7 +291,7 @@ export function MenuCatalog({
                         isAvailable ? 'text-emerald-400' : 'text-rose-400'
                       }`}
                     >
-                      {isAvailable ? 'Disponible' : 'Agotado'}
+                      {isAvailable ? availableLabel : soldOutLabel}
                     </span>
                     <span className="tabular-nums text-base font-bold text-aged-gold text-right">
                       {formatCLP(item.price)}

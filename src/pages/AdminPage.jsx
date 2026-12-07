@@ -42,7 +42,7 @@ const EMPTY_FORM = {
   price: '',
   tag: '',
   description: '',
-  imageUrl: PRESET_DISH_IMAGES[0].url,
+  imageUrl: '',
   featured: false,
   available: true,
 };
@@ -121,6 +121,10 @@ export function AdminPage({
     }, 3000);
   }
 
+  function updateContentField(field, value) {
+    setContentForm((prev) => ({ ...prev, [field]: value }));
+  }
+
   const categoryMap = useMemo(() => {
     const map = new Map();
     categories.forEach((cat) => map.set(cat.id, cat.name));
@@ -188,10 +192,15 @@ export function AdminPage({
       price: String(dish.price ?? ''),
       tag: dish.tag || '',
       description: dish.description || '',
-      imageUrl: dish.imageUrl || PRESET_DISH_IMAGES[0].url,
+      imageUrl: dish.imageUrl || '',
       featured: Boolean(dish.featured),
       available: dish.available !== false,
     });
+  }
+
+  function handleRemoveImage() {
+    setForm((prev) => ({ ...prev, imageUrl: '' }));
+    triggerToast('Imagen eliminada. Guarda los cambios para actualizar la carta.');
   }
 
   async function handleFileChange(e) {
@@ -274,7 +283,7 @@ export function AdminPage({
     setSaving(true);
     try {
       await onSaveSiteContent(contentForm);
-      triggerToast('Textos y promoción guardados');
+      triggerToast('Todos los textos y promoción guardados');
     } catch (err) {
       triggerToast(err?.message || 'No se pudieron guardar los textos.', true);
     } finally {
@@ -282,7 +291,6 @@ export function AdminPage({
     }
   }
 
-  const previewImgSrc = form.imageUrl || PRESET_DISH_IMAGES[0].url;
   const matchingPreset = PRESET_DISH_IMAGES.some((p) => p.url === form.imageUrl);
 
   return (
@@ -587,21 +595,31 @@ export function AdminPage({
                     </label>
                   </div>
 
-                  {/* Vista previa 4:3 + Selector + Subida a Supabase */}
+                  {/* Vista previa 4:3 + Selector + Subida + Eliminar imagen */}
                   <div className="md:col-span-4 flex flex-col justify-between gap-2.5">
                     <label className="flex flex-col gap-1">
                       <span className="text-xs font-semibold text-on-surface">
                         Fotografía (4:3)
                       </span>
                       <select
-                        value={matchingPreset ? form.imageUrl : '__custom__'}
+                        value={
+                          !form.imageUrl
+                            ? '__none__'
+                            : matchingPreset
+                              ? form.imageUrl
+                              : '__custom__'
+                        }
                         onChange={(e) => {
-                          if (e.target.value !== '__custom__') {
-                            setForm((p) => ({ ...p, imageUrl: e.target.value }));
+                          const val = e.target.value;
+                          if (val === '__none__') {
+                            setForm((p) => ({ ...p, imageUrl: '' }));
+                          } else if (val !== '__custom__') {
+                            setForm((p) => ({ ...p, imageUrl: val }));
                           }
                         }}
                         className="px-3.5 py-2 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
                       >
+                        <option value="__none__">Sin fotografía</option>
                         {PRESET_DISH_IMAGES.map((preset) => (
                           <option key={preset.label} value={preset.url}>
                             {preset.label}
@@ -613,20 +631,44 @@ export function AdminPage({
                       </select>
                     </label>
 
-                    <div className="aspect-[4/3] w-full rounded-lg overflow-hidden border border-outline-variant bg-lacquer-charcoal">
-                      <img
-                        src={previewImgSrc}
-                        alt="Vista previa del plato"
-                        className="w-full h-full object-cover"
-                      />
+                    <div className="aspect-[4/3] w-full rounded-lg overflow-hidden border border-outline-variant bg-lacquer-charcoal flex items-center justify-center">
+                      {form.imageUrl ? (
+                        <img
+                          src={form.imageUrl}
+                          alt="Vista previa del plato"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-xs text-on-lacquer-deep/70 px-3 text-center">
+                          Sin fotografía asignada
+                        </span>
+                      )}
                     </div>
+
+                    {form.imageUrl && (
+                      <button
+                        type="button"
+                        onClick={handleRemoveImage}
+                        disabled={saving || uploadingImage}
+                        className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-error/50 bg-error/10 hover:bg-error hover:text-on-error text-error transition-colors text-xs font-semibold"
+                      >
+                        <span className="material-symbols-outlined text-base" aria-hidden="true">
+                          delete
+                        </span>
+                        <span>Eliminar imagen</span>
+                      </button>
+                    )}
 
                     <label className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-outline-variant bg-surface hover:bg-surface-container text-on-surface text-xs font-semibold cursor-pointer transition-colors">
                       <span className="material-symbols-outlined text-base" aria-hidden="true">
                         upload
                       </span>
                       <span>
-                        {uploadingImage ? 'Subiendo foto...' : 'Subir foto desde dispositivo'}
+                        {uploadingImage
+                          ? 'Subiendo foto...'
+                          : form.imageUrl
+                            ? 'Cambiar foto desde dispositivo'
+                            : 'Subir foto desde dispositivo'}
                       </span>
                       <input
                         type="file"
@@ -693,7 +735,6 @@ export function AdminPage({
                 <div className="flex flex-col gap-2">
                   {filteredItems.map((dish) => {
                     const catName = categoryMap.get(dish.categoryId) || 'Especialidad';
-                    const thumbSrc = dish.imageUrl || PRESET_DISH_IMAGES[0].url;
                     const isAvailable = dish.available !== false;
 
                     return (
@@ -702,11 +743,17 @@ export function AdminPage({
                         className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-lg bg-surface-container-low border border-outline-variant"
                       >
                         <div className="flex items-center gap-4 min-w-0 flex-1">
-                          <img
-                            src={thumbSrc}
-                            alt={dish.name}
-                            className="w-16 aspect-[4/3] object-cover rounded shrink-0 bg-lacquer-charcoal"
-                          />
+                          {dish.imageUrl ? (
+                            <img
+                              src={dish.imageUrl}
+                              alt={dish.name}
+                              className="w-16 aspect-[4/3] object-cover rounded shrink-0 bg-lacquer-charcoal"
+                            />
+                          ) : (
+                            <div className="w-16 aspect-[4/3] rounded shrink-0 bg-lacquer-charcoal flex items-center justify-center text-[10px] text-on-lacquer-deep/70">
+                              Sin foto
+                            </div>
+                          )}
                           <div className="min-w-0 flex-1">
                             <p className="text-base font-semibold text-on-surface truncate">
                               {dish.name}
@@ -761,88 +808,754 @@ export function AdminPage({
                 onSubmit={handleSaveTexts}
                 className="p-6 rounded-xl bg-surface-container-low border border-outline-variant flex flex-col gap-6"
               >
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <label className="md:col-span-2 flex flex-col gap-1">
-                    <span className="text-xs font-semibold text-on-surface">
-                      Badge Promocional del Hero
-                    </span>
-                    <input
-                      type="text"
-                      value={contentForm.promoBannerBadge || ''}
-                      onChange={(e) =>
-                        setContentForm((p) => ({
-                          ...p,
-                          promoBannerBadge: e.target.value,
-                        }))
-                      }
-                      className="px-4 py-2 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
-                    />
-                  </label>
+                {/* 1. Navbar */}
+                <div className="p-4 rounded-lg bg-surface border border-outline-variant flex flex-col gap-4">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-vermilion">
+                    Navbar (Barra Superior y Menú Móvil)
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Marca</span>
+                      <input
+                        type="text"
+                        value={contentForm.navBrandLabel || ''}
+                        onChange={(e) => updateContentField('navBrandLabel', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Subtítulo</span>
+                      <input
+                        type="text"
+                        value={contentForm.navSubLabel || ''}
+                        onChange={(e) => updateContentField('navSubLabel', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Título Menú Móvil</span>
+                      <input
+                        type="text"
+                        value={contentForm.navMobileMenuTitle || ''}
+                        onChange={(e) => updateContentField('navMobileMenuTitle', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Enlace Carta</span>
+                      <input
+                        type="text"
+                        value={contentForm.navLinkMenu || ''}
+                        onChange={(e) => updateContentField('navLinkMenu', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Enlace Nosotros</span>
+                      <input
+                        type="text"
+                        value={contentForm.navLinkAbout || ''}
+                        onChange={(e) => updateContentField('navLinkAbout', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Enlace Ubicación</span>
+                      <input
+                        type="text"
+                        value={contentForm.navLinkLocation || ''}
+                        onChange={(e) => updateContentField('navLinkLocation', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Móvil · Carta</span>
+                      <input
+                        type="text"
+                        value={contentForm.navMobileLinkMenu || ''}
+                        onChange={(e) => updateContentField('navMobileLinkMenu', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Móvil · Nosotros</span>
+                      <input
+                        type="text"
+                        value={contentForm.navMobileLinkAbout || ''}
+                        onChange={(e) => updateContentField('navMobileLinkAbout', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Móvil · Ubicación</span>
+                      <input
+                        type="text"
+                        value={contentForm.navMobileLinkLocation || ''}
+                        onChange={(e) => updateContentField('navMobileLinkLocation', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+                    <label className="md:col-span-3 flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Dirección al pie del Menú Móvil</span>
+                      <input
+                        type="text"
+                        value={contentForm.navMobileAddress || ''}
+                        onChange={(e) => updateContentField('navMobileAddress', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+                  </div>
+                </div>
 
-                  <label className="flex flex-col gap-1">
-                    <span className="text-xs font-semibold text-on-surface">
-                      Titular Principal del Hero
-                    </span>
-                    <input
-                      type="text"
-                      value={contentForm.heroTitle || ''}
-                      onChange={(e) =>
-                        setContentForm((p) => ({ ...p, heroTitle: e.target.value }))
-                      }
-                      className="px-4 py-2 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
-                    />
-                  </label>
+                {/* 2. Hero y Parallax */}
+                <div className="p-4 rounded-lg bg-surface border border-outline-variant flex flex-col gap-4">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-vermilion">
+                    Hero y Capa Parallax
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-vermilion">
+                      <input
+                        type="checkbox"
+                        checked={contentForm.promoBannerActive !== false}
+                        onChange={(e) => updateContentField('promoBannerActive', e.target.checked)}
+                        className="h-4 w-4 rounded border-outline-variant"
+                      />
+                      <span>Mostrar badge / bloque promocional</span>
+                    </label>
 
-                  <label className="flex flex-col gap-1">
-                    <span className="text-xs font-semibold text-on-surface">
-                      Título Bloque Promocional (Nosotros)
-                    </span>
-                    <input
-                      type="text"
-                      value={contentForm.promoBannerTitle || ''}
-                      onChange={(e) =>
-                        setContentForm((p) => ({
-                          ...p,
-                          promoBannerTitle: e.target.value,
-                        }))
-                      }
-                      className="px-4 py-2 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
-                    />
-                  </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Badge Promocional</span>
+                      <input
+                        type="text"
+                        value={contentForm.promoBannerBadge || ''}
+                        onChange={(e) => updateContentField('promoBannerBadge', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
 
-                  <label className="md:col-span-2 flex flex-col gap-1">
-                    <span className="text-xs font-semibold text-on-surface">
-                      Bajada del Hero
-                    </span>
-                    <textarea
-                      rows="2"
-                      value={contentForm.heroSubtitle || ''}
-                      onChange={(e) =>
-                        setContentForm((p) => ({
-                          ...p,
-                          heroSubtitle: e.target.value,
-                        }))
-                      }
-                      className="px-4 py-2 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
-                    />
-                  </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Eyebrow del Hero</span>
+                      <input
+                        type="text"
+                        value={contentForm.heroEyebrow || ''}
+                        onChange={(e) => updateContentField('heroEyebrow', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
 
-                  <label className="md:col-span-2 flex flex-col gap-1">
-                    <span className="text-xs font-semibold text-on-surface">
-                      Descripción de Promoción / Nosotros
-                    </span>
-                    <textarea
-                      rows="2"
-                      value={contentForm.promoBannerText || ''}
-                      onChange={(e) =>
-                        setContentForm((p) => ({
-                          ...p,
-                          promoBannerText: e.target.value,
-                        }))
-                      }
-                      className="px-4 py-2 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
-                    />
-                  </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Titular Principal (H1)</span>
+                      <input
+                        type="text"
+                        value={contentForm.heroTitle || ''}
+                        onChange={(e) => updateContentField('heroTitle', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="md:col-span-2 flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Bajada del Hero</span>
+                      <textarea
+                        rows={2}
+                        value={contentForm.heroSubtitle || ''}
+                        onChange={(e) => updateContentField('heroSubtitle', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Botón Principal</span>
+                      <input
+                        type="text"
+                        value={contentForm.heroPrimaryCta || ''}
+                        onChange={(e) => updateContentField('heroPrimaryCta', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Botón Secundario</span>
+                      <input
+                        type="text"
+                        value={contentForm.heroSecondaryCta || ''}
+                        onChange={(e) => updateContentField('heroSecondaryCta', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Aviso Deslizar</span>
+                      <input
+                        type="text"
+                        value={contentForm.heroScrollHint || ''}
+                        onChange={(e) => updateContentField('heroScrollHint', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs font-semibold text-on-surface">Estado Activo</span>
+                        <input
+                          type="text"
+                          value={contentForm.heroPlayingLabel || ''}
+                          onChange={(e) => updateContentField('heroPlayingLabel', e.target.value)}
+                          className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                        />
+                      </label>
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs font-semibold text-on-surface">Estado Pausado</span>
+                        <input
+                          type="text"
+                          value={contentForm.heroPausedLabel || ''}
+                          onChange={(e) => updateContentField('heroPausedLabel', e.target.value)}
+                          className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                        />
+                      </label>
+                    </div>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Título Capa Parallax</span>
+                      <input
+                        type="text"
+                        value={contentForm.heroParallaxTitle || ''}
+                        onChange={(e) => updateContentField('heroParallaxTitle', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Subtítulo Capa Parallax</span>
+                      <input
+                        type="text"
+                        value={contentForm.heroParallaxSubtitle || ''}
+                        onChange={(e) => updateContentField('heroParallaxSubtitle', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                {/* 3. Carta */}
+                <div className="p-4 rounded-lg bg-surface border border-outline-variant flex flex-col gap-4">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-vermilion">
+                    Carta Digital
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Eyebrow Carta</span>
+                      <input
+                        type="text"
+                        value={contentForm.menuEyebrow || ''}
+                        onChange={(e) => updateContentField('menuEyebrow', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Placeholder Buscador</span>
+                      <input
+                        type="text"
+                        value={contentForm.menuSearchPlaceholder || ''}
+                        onChange={(e) => updateContentField('menuSearchPlaceholder', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Título Búsqueda</span>
+                      <input
+                        type="text"
+                        value={contentForm.menuSearchResultsTitle || ''}
+                        onChange={(e) => updateContentField('menuSearchResultsTitle', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Etiqueta Móvil Categoría</span>
+                      <input
+                        type="text"
+                        value={contentForm.menuMobileCategoryLabel || ''}
+                        onChange={(e) => updateContentField('menuMobileCategoryLabel', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Botón Abrir Móvil</span>
+                      <input
+                        type="text"
+                        value={contentForm.menuMobileExpandLabel || ''}
+                        onChange={(e) => updateContentField('menuMobileExpandLabel', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Botón Ocultar Móvil</span>
+                      <input
+                        type="text"
+                        value={contentForm.menuMobileCollapseLabel || ''}
+                        onChange={(e) => updateContentField('menuMobileCollapseLabel', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="md:col-span-2 flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Mensaje Sin Resultados</span>
+                      <input
+                        type="text"
+                        value={contentForm.menuEmptyMessage || ''}
+                        onChange={(e) => updateContentField('menuEmptyMessage', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Botón Limpiar Búsqueda</span>
+                      <input
+                        type="text"
+                        value={contentForm.menuClearSearchLabel || ''}
+                        onChange={(e) => updateContentField('menuClearSearchLabel', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Estado Disponible</span>
+                      <input
+                        type="text"
+                        value={contentForm.menuAvailableLabel || ''}
+                        onChange={(e) => updateContentField('menuAvailableLabel', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Estado Agotado</span>
+                      <input
+                        type="text"
+                        value={contentForm.menuSoldOutLabel || ''}
+                        onChange={(e) => updateContentField('menuSoldOutLabel', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                {/* 4. Nosotros y Galería */}
+                <div className="p-4 rounded-lg bg-surface border border-outline-variant flex flex-col gap-4">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-vermilion">
+                    Nosotros, Métricas, Promoción y Galería
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Eyebrow Nosotros</span>
+                      <input
+                        type="text"
+                        value={contentForm.aboutEyebrow || ''}
+                        onChange={(e) => updateContentField('aboutEyebrow', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Título Nosotros</span>
+                      <input
+                        type="text"
+                        value={contentForm.aboutTitle || ''}
+                        onChange={(e) => updateContentField('aboutTitle', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="md:col-span-2 flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Descripción Nosotros</span>
+                      <textarea
+                        rows={2}
+                        value={contentForm.aboutDescription || ''}
+                        onChange={(e) => updateContentField('aboutDescription', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs font-semibold text-on-surface">Métrica 1 Valor</span>
+                        <input
+                          type="text"
+                          value={contentForm.aboutStat1Value || ''}
+                          onChange={(e) => updateContentField('aboutStat1Value', e.target.value)}
+                          className="px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                        />
+                      </label>
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs font-semibold text-on-surface">Métrica 1 Texto</span>
+                        <input
+                          type="text"
+                          value={contentForm.aboutStat1Label || ''}
+                          onChange={(e) => updateContentField('aboutStat1Label', e.target.value)}
+                          className="px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                        />
+                      </label>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs font-semibold text-on-surface">Métrica 2 Valor</span>
+                        <input
+                          type="text"
+                          value={contentForm.aboutStat2Value || ''}
+                          onChange={(e) => updateContentField('aboutStat2Value', e.target.value)}
+                          className="px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                        />
+                      </label>
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs font-semibold text-on-surface">Métrica 2 Texto</span>
+                        <input
+                          type="text"
+                          value={contentForm.aboutStat2Label || ''}
+                          onChange={(e) => updateContentField('aboutStat2Label', e.target.value)}
+                          className="px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                        />
+                      </label>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs font-semibold text-on-surface">Métrica 3 Valor</span>
+                        <input
+                          type="text"
+                          value={contentForm.aboutStat3Value || ''}
+                          onChange={(e) => updateContentField('aboutStat3Value', e.target.value)}
+                          className="px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                        />
+                      </label>
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs font-semibold text-on-surface">Métrica 3 Texto</span>
+                        <input
+                          type="text"
+                          value={contentForm.aboutStat3Label || ''}
+                          onChange={(e) => updateContentField('aboutStat3Label', e.target.value)}
+                          className="px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                        />
+                      </label>
+                    </div>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Título Bloque Promocional</span>
+                      <input
+                        type="text"
+                        value={contentForm.promoBannerTitle || ''}
+                        onChange={(e) => updateContentField('promoBannerTitle', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="md:col-span-2 flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Texto Bloque Promocional</span>
+                      <textarea
+                        rows={2}
+                        value={contentForm.promoBannerText || ''}
+                        onChange={(e) => updateContentField('promoBannerText', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Botón Ofertas</span>
+                      <input
+                        type="text"
+                        value={contentForm.promoOffersCta || ''}
+                        onChange={(e) => updateContentField('promoOffersCta', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Botón WhatsApp Promo</span>
+                      <input
+                        type="text"
+                        value={contentForm.promoWhatsappCta || ''}
+                        onChange={(e) => updateContentField('promoWhatsappCta', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="md:col-span-2 flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Mensaje WhatsApp Promos</span>
+                      <input
+                        type="text"
+                        value={contentForm.aboutWhatsappMessage || ''}
+                        onChange={(e) => updateContentField('aboutWhatsappMessage', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Foto 1 · Título</span>
+                      <input
+                        type="text"
+                        value={contentForm.galleryPhoto1Title || ''}
+                        onChange={(e) => updateContentField('galleryPhoto1Title', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Foto 1 · Subtítulo</span>
+                      <input
+                        type="text"
+                        value={contentForm.galleryPhoto1Subtitle || ''}
+                        onChange={(e) => updateContentField('galleryPhoto1Subtitle', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Foto 2 · Título</span>
+                      <input
+                        type="text"
+                        value={contentForm.galleryPhoto2Title || ''}
+                        onChange={(e) => updateContentField('galleryPhoto2Title', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Foto 2 · Subtítulo</span>
+                      <input
+                        type="text"
+                        value={contentForm.galleryPhoto2Subtitle || ''}
+                        onChange={(e) => updateContentField('galleryPhoto2Subtitle', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Foto 3 · Título</span>
+                      <input
+                        type="text"
+                        value={contentForm.galleryPhoto3Title || ''}
+                        onChange={(e) => updateContentField('galleryPhoto3Title', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Foto 3 · Subtítulo</span>
+                      <input
+                        type="text"
+                        value={contentForm.galleryPhoto3Subtitle || ''}
+                        onChange={(e) => updateContentField('galleryPhoto3Subtitle', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                {/* 5. Ubicación y Horarios */}
+                <div className="p-4 rounded-lg bg-surface border border-outline-variant flex flex-col gap-4">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-vermilion">
+                    Ubicación y Horarios
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Eyebrow Ubicación</span>
+                      <input
+                        type="text"
+                        value={contentForm.locationEyebrow || ''}
+                        onChange={(e) => updateContentField('locationEyebrow', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Título Ubicación</span>
+                      <input
+                        type="text"
+                        value={contentForm.locationTitle || ''}
+                        onChange={(e) => updateContentField('locationTitle', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="md:col-span-2 flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Bajada Ubicación</span>
+                      <textarea
+                        rows={2}
+                        value={contentForm.locationSubtitle || ''}
+                        onChange={(e) => updateContentField('locationSubtitle', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Etiqueta Dirección</span>
+                      <input
+                        type="text"
+                        value={contentForm.locationAddressLabel || ''}
+                        onChange={(e) => updateContentField('locationAddressLabel', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Etiqueta Horarios</span>
+                      <input
+                        type="text"
+                        value={contentForm.locationHoursLabel || ''}
+                        onChange={(e) => updateContentField('locationHoursLabel', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Etiqueta Teléfonos</span>
+                      <input
+                        type="text"
+                        value={contentForm.locationPhonesLabel || ''}
+                        onChange={(e) => updateContentField('locationPhonesLabel', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Etiqueta Instagram</span>
+                      <input
+                        type="text"
+                        value={contentForm.locationInstagramLabel || ''}
+                        onChange={(e) => updateContentField('locationInstagramLabel', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Botón WhatsApp</span>
+                      <input
+                        type="text"
+                        value={contentForm.locationWhatsappCta || ''}
+                        onChange={(e) => updateContentField('locationWhatsappCta', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Botón Google Maps</span>
+                      <input
+                        type="text"
+                        value={contentForm.locationMapsCta || ''}
+                        onChange={(e) => updateContentField('locationMapsCta', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                {/* 6. Footer y Carga / Flotante */}
+                <div className="p-4 rounded-lg bg-surface border border-outline-variant flex flex-col gap-4">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-vermilion">
+                    Footer, Carga y Botón Flotante
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <label className="md:col-span-2 flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Descripción Footer</span>
+                      <textarea
+                        rows={2}
+                        value={contentForm.footerDescription || ''}
+                        onChange={(e) => updateContentField('footerDescription', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Título Columna Footer</span>
+                      <input
+                        type="text"
+                        value={contentForm.footerAddressHeading || ''}
+                        onChange={(e) => updateContentField('footerAddressHeading', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Dirección Footer</span>
+                      <input
+                        type="text"
+                        value={contentForm.footerAddressText || ''}
+                        onChange={(e) => updateContentField('footerAddressText', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Botón WhatsApp Footer</span>
+                      <input
+                        type="text"
+                        value={contentForm.footerWhatsappLabel || ''}
+                        onChange={(e) => updateContentField('footerWhatsappLabel', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Mensaje WhatsApp Footer</span>
+                      <input
+                        type="text"
+                        value={contentForm.footerWhatsappMessage || ''}
+                        onChange={(e) => updateContentField('footerWhatsappMessage', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="md:col-span-2 flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Copyright Footer</span>
+                      <input
+                        type="text"
+                        value={contentForm.footerCopyright || ''}
+                        onChange={(e) => updateContentField('footerCopyright', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Título Pantalla de Carga</span>
+                      <input
+                        type="text"
+                        value={contentForm.loadingBrandTitle || ''}
+                        onChange={(e) => updateContentField('loadingBrandTitle', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Mensaje Pantalla de Carga</span>
+                      <input
+                        type="text"
+                        value={contentForm.loadingMessage || ''}
+                        onChange={(e) => updateContentField('loadingMessage', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Etiqueta Botón Flotante</span>
+                      <input
+                        type="text"
+                        value={contentForm.whatsappFloatLabel || ''}
+                        onChange={(e) => updateContentField('whatsappFloatLabel', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Mensaje Botón Flotante</span>
+                      <input
+                        type="text"
+                        value={contentForm.whatsappFloatMessage || ''}
+                        onChange={(e) => updateContentField('whatsappFloatMessage', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+                  </div>
                 </div>
 
                 <div className="flex items-center justify-end gap-4 pt-4 border-t border-outline-variant">

@@ -63,6 +63,28 @@ export function HeroSection({ siteContent }) {
     }
   }
 
+  const promoBadgeLabel =
+    content.promoBannerBadge || RESTAURANT_CONFIG.defaultSiteContent.promoBannerBadge;
+  const promoTitleLabel =
+    content.promoBannerTitle || RESTAURANT_CONFIG.defaultSiteContent.promoBannerTitle;
+  const eyebrowText =
+    content.heroEyebrow ||
+    `${RESTAURANT_CONFIG.brand.fullName} · ${RESTAURANT_CONFIG.brand.chineseTitle} · ${RESTAURANT_CONFIG.brand.city}`;
+  const heroTitleText =
+    content.heroTitle || RESTAURANT_CONFIG.defaultSiteContent.heroTitle;
+  const heroSubtitleText =
+    content.heroSubtitle || RESTAURANT_CONFIG.defaultSiteContent.heroSubtitle;
+  const primaryCtaText = content.heroPrimaryCta || 'Explorar la carta';
+  const secondaryCtaText = content.heroSecondaryCta || 'Cómo llegar';
+  const scrollHintText = content.heroScrollHint || 'Desliza a la carta';
+  const playingLabel = content.heroPlayingLabel || 'En vivo';
+  const pausedLabel = content.heroPausedLabel || 'Pausado';
+  const parallaxTitleText =
+    content.heroParallaxTitle || RESTAURANT_CONFIG.brand.fullName;
+  const parallaxSubtitleText =
+    content.heroParallaxSubtitle ||
+    `${RESTAURANT_CONFIG.brand.chineseTitle} · ${RESTAURANT_CONFIG.brand.city}`;
+
   return (
     <section
       id="hero"
@@ -71,7 +93,7 @@ export function HeroSection({ siteContent }) {
       {/* Wrapper de 200vh en desktop SIN overflow-hidden para no romper position: sticky */}
       <div className="relative w-full md:h-[200vh]">
         {/* CAPA 1: Video principal fijo (md:sticky top-0 h-screen z-0) */}
-        <div className="relative md:sticky top-0 w-full h-[100svh] md:h-screen flex flex-col justify-between pt-28 pb-6 sm:pt-28 sm:pb-8 overflow-hidden bg-lacquer-deep z-0">
+        <div className="relative md:sticky top-0 w-full h-[100svh] md:h-screen flex flex-col justify-between pt-20 pb-6 sm:pt-24 sm:pb-8 overflow-hidden bg-lacquer-deep z-0">
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
             <img
               src={HERO_FALLBACK_IMAGE}
@@ -102,12 +124,15 @@ export function HeroSection({ siteContent }) {
               />
             )}
 
-
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-lacquer-deep/85 via-lacquer-deep/35 to-lacquer-deep/60"
+            />
           </div>
 
           {/* Contenido editorial */}
-          <div className="relative z-10 max-w-7xl mx-auto w-full px-5 md:px-8 pt-4 md:my-auto md:py-4">
-            <div className="max-w-2xl flex flex-col gap-3.5 sm:gap-5">
+          <div className="relative z-10 w-full px-5 sm:px-8 lg:px-10 pt-2 md:pt-0 md:my-auto md:py-4">
+            <div className="max-w-2xl flex flex-col gap-3 sm:gap-5">
               {content.promoBannerActive !== false && (
                 <div className="hidden md:inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-vermilion/95 text-on-vermilion border border-aged-gold/50 shadow-sm">
                   <span
@@ -117,58 +142,72 @@ export function HeroSection({ siteContent }) {
                     local_fire_department
                   </span>
                   <span className="text-xs font-semibold uppercase tracking-wider line-clamp-1">
-                    {content.promoBannerBadge}
-                    {content.promoBannerTitle ? ` · ${content.promoBannerTitle}` : ''}
+                    {promoBadgeLabel}
+                    {promoTitleLabel ? ` · ${promoTitleLabel}` : ''}
                   </span>
                 </div>
               )}
 
               <div className="flex flex-col gap-1.5 sm:gap-2">
                 <p className="hidden md:block text-xs font-semibold text-aged-gold uppercase tracking-widest">
-                  {content.heroEyebrow ||
-                    `${RESTAURANT_CONFIG.brand.fullName} · ${RESTAURANT_CONFIG.brand.chineseTitle} · ${RESTAURANT_CONFIG.brand.city}`}
+                  {eyebrowText}
                 </p>
-                <h1 className="font-headline text-3xl sm:text-5xl lg:text-[54px] lg:leading-[58px] font-bold tracking-tight text-on-lacquer-deep text-balance">
-                  {content.heroTitle}
+                <h1 className="font-headline text-2xl sm:text-4xl lg:text-[54px] lg:leading-[58px] font-bold tracking-tight text-on-lacquer-deep text-balance">
+                  {heroTitleText}
                 </h1>
               </div>
 
-              <p className="text-sm sm:text-base leading-relaxed text-on-lacquer-deep/90 max-w-xl text-pretty">
-                {content.heroSubtitle}
+              <p className="text-xs sm:text-base leading-relaxed text-on-lacquer-deep/90 max-w-xl text-pretty">
+                {heroSubtitleText}
               </p>
             </div>
           </div>
 
           {/* Barra inferior */}
-          <div className="relative z-10 max-w-7xl mx-auto w-full px-5 md:px-8 flex items-center justify-between gap-3 pt-4">
-            <div className="flex flex-col items-start gap-2.5">
-              <div className="flex items-center gap-3 sm:gap-4">
-                <a
-                  href="#carta"
-                  className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-lg bg-vermilion text-on-vermilion hover:bg-primary-container hover:text-on-primary-container transition-colors duration-150 text-xs sm:text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aged-gold"
+          <div className="relative z-10 w-full px-5 sm:px-8 lg:px-10 flex items-end justify-between md:grid md:grid-cols-3 gap-3 pt-4">
+            {/* Esquina inferior izquierda: en móvil "Desliza a la carta" con flechas; en desktop botones */}
+            <div className="flex items-center justify-start gap-3 sm:gap-4">
+              <a
+                href="#carta"
+                className="md:hidden inline-flex items-center gap-1.5 text-xs font-semibold text-on-lacquer-deep/90 hover:text-aged-gold transition-colors"
+              >
+                <span>{scrollHintText}</span>
+                <span
+                  className="material-symbols-outlined text-base scroll-bob text-aged-gold"
+                  aria-hidden="true"
                 >
-                  <span>Explorar la carta</span>
-                  <span className="material-symbols-outlined text-base" aria-hidden="true">
-                    arrow_downward
-                  </span>
-                </a>
-
-                <a
-                  href="#ubicacion"
-                  className="hidden sm:inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg border border-aged-gold/70 bg-lacquer-charcoal/80 text-on-lacquer-charcoal hover:bg-aged-gold hover:text-on-aged-gold transition-colors duration-150 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aged-gold"
-                >
-                  <span className="material-symbols-outlined text-base" aria-hidden="true">
-                    location_on
-                  </span>
-                  <span>Cómo llegar</span>
-                </a>
-              </div>
+                  keyboard_double_arrow_down
+                </span>
+              </a>
 
               <a
                 href="#carta"
-                className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-on-lacquer-deep/80 hover:text-aged-gold transition-colors"
+                className="hidden md:inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-vermilion text-on-vermilion hover:bg-primary-container hover:text-on-primary-container transition-colors duration-150 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aged-gold"
               >
-                <span>Desliza a la carta</span>
+                <span>{primaryCtaText}</span>
+                <span className="material-symbols-outlined text-base" aria-hidden="true">
+                  arrow_downward
+                </span>
+              </a>
+
+              <a
+                href="#ubicacion"
+                className="hidden md:inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg border border-aged-gold/70 bg-lacquer-charcoal/80 text-on-lacquer-charcoal hover:bg-aged-gold hover:text-on-aged-gold transition-colors duration-150 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aged-gold"
+              >
+                <span className="material-symbols-outlined text-base" aria-hidden="true">
+                  location_on
+                </span>
+                <span>{secondaryCtaText}</span>
+              </a>
+            </div>
+
+            {/* Centro inferior en desktop: Desliza a la carta con flechas */}
+            <div className="hidden md:flex justify-center">
+              <a
+                href="#carta"
+                className="inline-flex flex-col items-center gap-1 text-xs font-semibold text-on-lacquer-deep/85 hover:text-aged-gold transition-colors"
+              >
+                <span>{scrollHintText}</span>
                 <span
                   className="material-symbols-outlined text-base scroll-bob text-aged-gold"
                   aria-hidden="true"
@@ -178,22 +217,25 @@ export function HeroSection({ siteContent }) {
               </a>
             </div>
 
-            <button
-              type="button"
-              onClick={handleTogglePlay}
-              aria-label="Pausar o reanudar video de fondo"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-lacquer-charcoal/85 text-on-lacquer-charcoal border border-outline/60 hover:border-aged-gold transition-colors duration-150 shrink-0"
-            >
-              <span
-                className="material-symbols-outlined text-base text-aged-gold"
-                aria-hidden="true"
+            {/* Esquina inferior derecha: botón En vivo / Pausado */}
+            <div className="flex items-center justify-end">
+              <button
+                type="button"
+                onClick={handleTogglePlay}
+                aria-label="Pausar o reanudar video de fondo"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-lacquer-charcoal/85 text-on-lacquer-charcoal border border-outline/60 hover:border-aged-gold transition-colors duration-150 shrink-0"
               >
-                {isPlaying ? 'pause' : 'play_arrow'}
-              </span>
-              <span className="text-[11px] font-semibold">
-                {isPlaying ? 'En vivo' : 'Pausado'}
-              </span>
-            </button>
+                <span
+                  className="material-symbols-outlined text-base text-aged-gold"
+                  aria-hidden="true"
+                >
+                  {isPlaying ? 'pause' : 'play_arrow'}
+                </span>
+                <span className="text-[11px] font-semibold">
+                  {isPlaying ? playingLabel : pausedLabel}
+                </span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -208,10 +250,10 @@ export function HeroSection({ siteContent }) {
 
           <div className="absolute bottom-24 right-12 z-30 text-right pointer-events-none">
             <h3 className="font-headline text-2xl lg:text-3xl text-white tracking-wide font-semibold drop-shadow-md">
-              {RESTAURANT_CONFIG.brand.fullName}
+              {parallaxTitleText}
             </h3>
             <p className="text-xs lg:text-sm uppercase tracking-[0.25em] text-aged-gold mt-1 font-medium drop-shadow">
-              {RESTAURANT_CONFIG.brand.chineseTitle} · {RESTAURANT_CONFIG.brand.city}
+              {parallaxSubtitleText}
             </p>
           </div>
         </div>

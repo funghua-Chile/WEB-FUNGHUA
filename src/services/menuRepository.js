@@ -338,33 +338,25 @@ export const menuRepository = {
     if (isSupabaseConfigured && supabase) {
       const { data, error } = await supabase
         .from('site_content')
-        .select('*')
+        .select('id, content')
         .eq('id', 'main')
         .maybeSingle();
 
-      if (!error && data) {
+      if (!error && data?.content && typeof data.content === 'object') {
         const merged = {
           ...defaultSiteContent,
-          heroEyebrow: data.hero_eyebrow ?? defaultSiteContent.heroEyebrow,
-          heroTitle: data.hero_title ?? defaultSiteContent.heroTitle,
-          heroSubtitle: data.hero_subtitle ?? defaultSiteContent.heroSubtitle,
-          promoBannerActive:
-            data.promo_banner_active ?? defaultSiteContent.promoBannerActive,
-          promoBannerBadge:
-            data.promo_banner_badge ?? defaultSiteContent.promoBannerBadge,
-          promoBannerTitle:
-            data.promo_banner_title ?? defaultSiteContent.promoBannerTitle,
-          promoBannerText:
-            data.promo_banner_text ?? defaultSiteContent.promoBannerText,
-          aboutTitle: data.about_title ?? defaultSiteContent.aboutTitle,
-          aboutText: data.about_text ?? defaultSiteContent.aboutText,
+          ...data.content,
         };
         writeStorage(storageKeys.siteContent, merged);
         return merged;
       }
     }
 
-    return readStorage(storageKeys.siteContent, defaultSiteContent);
+    const cached = readStorage(storageKeys.siteContent, defaultSiteContent);
+    return {
+      ...defaultSiteContent,
+      ...cached,
+    };
   },
 
   async saveSiteContent(content) {
@@ -375,23 +367,16 @@ export const menuRepository = {
     writeStorage(storageKeys.siteContent, merged);
 
     if (isSupabaseConfigured && supabase) {
-      const payload = {
-        id: 'main',
-        hero_eyebrow: merged.heroEyebrow,
-        hero_title: merged.heroTitle,
-        hero_subtitle: merged.heroSubtitle,
-        promo_banner_active: merged.promoBannerActive,
-        promo_banner_badge: merged.promoBannerBadge,
-        promo_banner_title: merged.promoBannerTitle,
-        promo_banner_text: merged.promoBannerText,
-        about_title: merged.aboutTitle,
-        about_text: merged.aboutText,
-        updated_at: new Date().toISOString(),
-      };
-
       const { error } = await supabase
         .from('site_content')
-        .upsert(payload, { onConflict: 'id' });
+        .upsert(
+          {
+            id: 'main',
+            content: merged,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'id' }
+        );
       if (error) {
         throw new Error(`No se pudo guardar el contenido en Supabase: ${error.message}`);
       }
