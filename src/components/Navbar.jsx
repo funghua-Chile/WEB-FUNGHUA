@@ -31,9 +31,11 @@ function DirectionsIcon({ className = 'w-4 h-4' }) {
   );
 }
 
-export function Navbar({ siteContent }) {
+export function Navbar({ siteContent, currentPath = '/', onNavigate }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+
+  const isGalleryPage = currentPath === '/galeria';
 
   const content = {
     ...RESTAURANT_CONFIG.defaultSiteContent,
@@ -41,6 +43,11 @@ export function Navbar({ siteContent }) {
   };
 
   useEffect(() => {
+    if (isGalleryPage) {
+      setIsScrolled(true);
+      return;
+    }
+
     function handleScroll() {
       const heroEl = document.getElementById('hero');
       const threshold = heroEl ? Math.max(80, heroEl.offsetHeight - 180) : 320;
@@ -55,7 +62,7 @@ export function Navbar({ siteContent }) {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
-  }, []);
+  }, [isGalleryPage]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -75,6 +82,13 @@ export function Navbar({ siteContent }) {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [mobileOpen]);
+
+  function handleNavClick(event, target) {
+    if (!onNavigate) return;
+    event.preventDefault();
+    setMobileOpen(false);
+    onNavigate(target);
+  }
 
   const textLegibilityClass = !isScrolled
     ? 'drop-shadow-[0_1px_8px_rgba(0,0,0,0.85)]'
@@ -96,9 +110,32 @@ export function Navbar({ siteContent }) {
     `${RESTAURANT_CONFIG.contact.address}, ${RESTAURANT_CONFIG.brand.city}`
   )}`;
 
+  const desktopLinks = [
+    {
+      href: '/#carta',
+      label: content.navLinkMenu || 'Carta',
+      isActive: false,
+    },
+    {
+      href: '/#nosotros',
+      label: content.navLinkAbout || 'Nosotros',
+      isActive: false,
+    },
+    {
+      href: '/galeria',
+      label: content.navLinkGallery || 'Galería',
+      isActive: isGalleryPage,
+    },
+    {
+      href: '/#ubicacion',
+      label: content.navLinkLocation || 'Ubicación',
+      isActive: false,
+    },
+  ];
+
   const mobileLinks = [
     {
-      href: '#carta',
+      href: '/#carta',
       title: content.navMobileLinkMenu || 'Explorar la Carta',
       subtitle:
         content.mobileNavCartaSubtitle ||
@@ -106,7 +143,7 @@ export function Navbar({ siteContent }) {
       highlightArrow: true,
     },
     {
-      href: '#nosotros',
+      href: '/#nosotros',
       title: content.navMobileLinkAbout || 'Nuestra Historia',
       subtitle:
         content.mobileNavNosotrosSubtitle ||
@@ -114,7 +151,15 @@ export function Navbar({ siteContent }) {
       highlightArrow: false,
     },
     {
-      href: '#ubicacion',
+      href: '/galeria',
+      title: content.navMobileLinkGallery || 'Galería Fotográfica',
+      subtitle:
+        content.mobileNavGaleriaSubtitle ||
+        'Salón principal, cocina al wok y especialidades',
+      highlightArrow: isGalleryPage,
+    },
+    {
+      href: '/#ubicacion',
       title: content.navMobileLinkLocation || 'Ubicación y Horarios',
       subtitle:
         content.mobileNavUbicacionSubtitle ||
@@ -134,7 +179,8 @@ export function Navbar({ siteContent }) {
       >
         <div className="w-full px-5 sm:px-8 lg:px-10 h-20 flex items-center justify-between gap-4">
           <a
-            href="#hero"
+            href="/#hero"
+            onClick={(e) => handleNavClick(e, '/#hero')}
             className={`flex flex-col shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aged-gold rounded-lg ${textLegibilityClass}`}
           >
             <span className="text-sm sm:text-base font-bold text-aged-gold tracking-wider">
@@ -149,24 +195,21 @@ export function Navbar({ siteContent }) {
             aria-label="Navegación principal"
             className={`hidden md:flex items-center gap-8 ${textLegibilityClass}`}
           >
-            <a
-              href="#carta"
-              className="text-sm font-semibold text-on-lacquer-deep hover:text-aged-gold transition-colors duration-150"
-            >
-              {content.navLinkMenu || 'Carta'}
-            </a>
-            <a
-              href="#nosotros"
-              className="text-sm font-semibold text-on-lacquer-deep hover:text-aged-gold transition-colors duration-150"
-            >
-              {content.navLinkAbout || 'Nosotros'}
-            </a>
-            <a
-              href="#ubicacion"
-              className="text-sm font-semibold text-on-lacquer-deep hover:text-aged-gold transition-colors duration-150"
-            >
-              {content.navLinkLocation || 'Ubicación'}
-            </a>
+            {desktopLinks.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={(e) => handleNavClick(e, item.href)}
+                aria-current={item.isActive ? 'page' : undefined}
+                className={`text-sm font-semibold transition-colors duration-150 ${
+                  item.isActive
+                    ? 'text-aged-gold border-b border-aged-gold pb-0.5'
+                    : 'text-on-lacquer-deep hover:text-aged-gold'
+                }`}
+              >
+                {item.label}
+              </a>
+            ))}
           </nav>
 
           <button
@@ -241,7 +284,7 @@ export function Navbar({ siteContent }) {
                     <li key={link.href}>
                       <a
                         href={link.href}
-                        onClick={() => setMobileOpen(false)}
+                        onClick={(e) => handleNavClick(e, link.href)}
                         className="group flex min-h-[68px] items-center justify-between gap-4 py-3.5 transition-colors"
                       >
                         <div className="space-y-0.5">

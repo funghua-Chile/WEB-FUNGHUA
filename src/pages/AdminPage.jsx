@@ -100,6 +100,7 @@ export function AdminPage({
   });
 
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadingGalleryIndex, setUploadingGalleryIndex] = useState(null);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState(null);
 
@@ -123,6 +124,64 @@ export function AdminPage({
 
   function updateContentField(field, value) {
     setContentForm((prev) => ({ ...prev, [field]: value }));
+  }
+
+  const galleryPhotos = useMemo(
+    () => (Array.isArray(contentForm.galleryPhotos) ? contentForm.galleryPhotos : []),
+    [contentForm.galleryPhotos]
+  );
+
+  function handleAddGalleryPhoto() {
+    const newPhoto = {
+      id: `photo-${Date.now()}`,
+      category: 'especialidades',
+      badge: 'Especialidades',
+      title: 'Nueva fotografía',
+      caption: '',
+      src: PRESET_DISH_IMAGES[0]?.url || '',
+      alt: 'Fotografía de Restaurant Fung Hua',
+    };
+    updateContentField('galleryPhotos', [...galleryPhotos, newPhoto]);
+  }
+
+  function handleUpdateGalleryPhoto(index, field, value) {
+    const next = galleryPhotos.map((photo, idx) =>
+      idx === index ? { ...photo, [field]: value } : photo
+    );
+    updateContentField('galleryPhotos', next);
+  }
+
+  function handleMoveGalleryPhoto(index, direction) {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= galleryPhotos.length) return;
+    const next = [...galleryPhotos];
+    const [moved] = next.splice(index, 1);
+    next.splice(targetIndex, 0, moved);
+    updateContentField('galleryPhotos', next);
+  }
+
+  function handleRemoveGalleryPhoto(index) {
+    const next = galleryPhotos.filter((_, idx) => idx !== index);
+    updateContentField('galleryPhotos', next);
+  }
+
+  async function handleGalleryFileChange(index, e) {
+    const file = e.target.files?.[0];
+    if (!file || !onUploadImage) return;
+
+    setUploadingGalleryIndex(index);
+    try {
+      const uploadedUrl = await onUploadImage(file);
+      if (uploadedUrl) {
+        handleUpdateGalleryPhoto(index, 'src', uploadedUrl);
+        triggerToast('Foto de galería subida correctamente');
+      }
+    } catch (err) {
+      triggerToast(err?.message || 'No se pudo subir la foto de galería.', true);
+    } finally {
+      setUploadingGalleryIndex(null);
+      e.target.value = '';
+    }
   }
 
   const categoryMap = useMemo(() => {
@@ -283,7 +342,7 @@ export function AdminPage({
     setSaving(true);
     try {
       await onSaveSiteContent(contentForm);
-      triggerToast('Todos los textos y promoción guardados');
+      triggerToast('Todos los textos, galería y promoción guardados');
     } catch (err) {
       triggerToast(err?.message || 'No se pudieron guardar los textos.', true);
     } finally {
@@ -420,7 +479,7 @@ export function AdminPage({
                   <span className="material-symbols-outlined text-base" aria-hidden="true">
                     campaign
                   </span>
-                  <span>Textos y Promoción</span>
+                  <span>Textos, Galería y Promoción</span>
                 </button>
               </div>
 
@@ -860,6 +919,15 @@ export function AdminPage({
                       />
                     </label>
                     <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Enlace Galería</span>
+                      <input
+                        type="text"
+                        value={contentForm.navLinkGallery || ''}
+                        onChange={(e) => updateContentField('navLinkGallery', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1">
                       <span className="text-xs font-semibold text-on-surface">Enlace Ubicación</span>
                       <input
                         type="text"
@@ -887,6 +955,15 @@ export function AdminPage({
                       />
                     </label>
                     <label className="flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Móvil · Galería</span>
+                      <input
+                        type="text"
+                        value={contentForm.navMobileLinkGallery || ''}
+                        onChange={(e) => updateContentField('navMobileLinkGallery', e.target.value)}
+                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1">
                       <span className="text-xs font-semibold text-on-surface">Móvil · Ubicación</span>
                       <input
                         type="text"
@@ -895,7 +972,7 @@ export function AdminPage({
                         className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
                       />
                     </label>
-                    <label className="md:col-span-3 flex flex-col gap-1">
+                    <label className="flex flex-col gap-1">
                       <span className="text-xs font-semibold text-on-surface">Dirección al pie del Menú Móvil</span>
                       <input
                         type="text"
@@ -1144,10 +1221,10 @@ export function AdminPage({
                   </div>
                 </div>
 
-                {/* 4. Nosotros y Galería */}
+                {/* 4. Nosotros y Promoción */}
                 <div className="p-4 rounded-lg bg-surface border border-outline-variant flex flex-col gap-4">
                   <h3 className="text-sm font-bold uppercase tracking-wider text-vermilion">
-                    Nosotros, Métricas, Promoción y Galería
+                    Nosotros, Métricas y Promoción
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <label className="flex flex-col gap-1">
@@ -1292,67 +1369,212 @@ export function AdminPage({
                         className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
                       />
                     </label>
+                  </div>
+                </div>
 
-                    <label className="flex flex-col gap-1">
-                      <span className="text-xs font-semibold text-on-surface">Foto 1 · Título</span>
-                      <input
-                        type="text"
-                        value={contentForm.galleryPhoto1Title || ''}
-                        onChange={(e) => updateContentField('galleryPhoto1Title', e.target.value)}
-                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
-                      />
-                    </label>
-                    <label className="flex flex-col gap-1">
-                      <span className="text-xs font-semibold text-on-surface">Foto 1 · Subtítulo</span>
-                      <input
-                        type="text"
-                        value={contentForm.galleryPhoto1Subtitle || ''}
-                        onChange={(e) => updateContentField('galleryPhoto1Subtitle', e.target.value)}
-                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
-                      />
-                    </label>
+                {/* 5. Página /galeria */}
+                <div className="p-4 rounded-lg bg-surface border border-outline-variant flex flex-col gap-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-vermilion">
+                      Página de Galería (/galeria)
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={handleAddGalleryPhoto}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-vermilion text-on-vermilion text-xs font-semibold hover:bg-primary-container hover:text-on-primary-container transition-colors"
+                    >
+                      <span className="material-symbols-outlined text-base" aria-hidden="true">
+                        add_photo_alternate
+                      </span>
+                      <span>Agregar foto a galería</span>
+                    </button>
+                  </div>
 
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <label className="flex flex-col gap-1">
-                      <span className="text-xs font-semibold text-on-surface">Foto 2 · Título</span>
+                      <span className="text-xs font-semibold text-on-surface">Antetítulo Galería</span>
                       <input
                         type="text"
-                        value={contentForm.galleryPhoto2Title || ''}
-                        onChange={(e) => updateContentField('galleryPhoto2Title', e.target.value)}
-                        className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
-                      />
-                    </label>
-                    <label className="flex flex-col gap-1">
-                      <span className="text-xs font-semibold text-on-surface">Foto 2 · Subtítulo</span>
-                      <input
-                        type="text"
-                        value={contentForm.galleryPhoto2Subtitle || ''}
-                        onChange={(e) => updateContentField('galleryPhoto2Subtitle', e.target.value)}
+                        value={contentForm.galleryEyebrow || ''}
+                        onChange={(e) => updateContentField('galleryEyebrow', e.target.value)}
+                        placeholder="Galería Fotográfica"
                         className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
                       />
                     </label>
 
                     <label className="flex flex-col gap-1">
-                      <span className="text-xs font-semibold text-on-surface">Foto 3 · Título</span>
+                      <span className="text-xs font-semibold text-on-surface">Título Galería (H1)</span>
                       <input
                         type="text"
-                        value={contentForm.galleryPhoto3Title || ''}
-                        onChange={(e) => updateContentField('galleryPhoto3Title', e.target.value)}
+                        value={contentForm.galleryPageTitle || ''}
+                        onChange={(e) => updateContentField('galleryPageTitle', e.target.value)}
+                        placeholder="Galería de Nuestra Casa"
                         className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
                       />
                     </label>
-                    <label className="flex flex-col gap-1">
-                      <span className="text-xs font-semibold text-on-surface">Foto 3 · Subtítulo</span>
-                      <input
-                        type="text"
-                        value={contentForm.galleryPhoto3Subtitle || ''}
-                        onChange={(e) => updateContentField('galleryPhoto3Subtitle', e.target.value)}
+
+                    <label className="md:col-span-2 flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-on-surface">Subtítulo Galería</span>
+                      <textarea
+                        rows={2}
+                        value={contentForm.galleryPageSubtitle || ''}
+                        onChange={(e) => updateContentField('galleryPageSubtitle', e.target.value)}
+                        placeholder="Un recorrido visual por nuestro salón, la cocina al wok y las preparaciones tradicionales..."
                         className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
                       />
                     </label>
                   </div>
+
+                  {galleryPhotos.length === 0 ? (
+                    <p className="text-xs text-on-surface-variant rounded-lg bg-surface-container-low border border-outline-variant p-4">
+                      Si dejas la lista de fotos personalizada vacía, `/galeria` mostrará automáticamente las fotografías predeterminadas de la casa. Agrega fotos aquí para personalizar el catálogo visual.
+                    </p>
+                  ) : (
+                    <div className="flex flex-col gap-3">
+                      {galleryPhotos.map((photo, idx) => (
+                        <div
+                          key={photo.id || idx}
+                          className="p-4 rounded-lg bg-surface-container-low border border-outline-variant grid grid-cols-1 md:grid-cols-12 gap-4 items-start"
+                        >
+                          <div className="md:col-span-3 flex flex-col gap-2">
+                            <div className="aspect-[4/3] w-full rounded-lg overflow-hidden border border-outline-variant bg-lacquer-charcoal flex items-center justify-center">
+                              {photo.src ? (
+                                <img
+                                  src={photo.src}
+                                  alt={photo.alt || photo.title || `Foto ${idx + 1}`}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <span className="text-xs text-on-lacquer-deep/70">Sin imagen</span>
+                              )}
+                            </div>
+
+                            {onUploadImage && (
+                              <label className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface hover:bg-surface-container text-on-surface text-xs font-semibold cursor-pointer transition-colors">
+                                <span className="material-symbols-outlined text-sm" aria-hidden="true">
+                                  upload
+                                </span>
+                                <span>
+                                  {uploadingGalleryIndex === idx ? 'Subiendo...' : 'Subir archivo'}
+                                </span>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  disabled={uploadingGalleryIndex === idx || saving}
+                                  onChange={(e) => handleGalleryFileChange(idx, e)}
+                                  className="hidden"
+                                />
+                              </label>
+                            )}
+                          </div>
+
+                          <div className="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label className="flex flex-col gap-1">
+                              <span className="text-xs font-semibold text-on-surface">Título</span>
+                              <input
+                                type="text"
+                                value={photo.title || ''}
+                                onChange={(e) =>
+                                  handleUpdateGalleryPhoto(idx, 'title', e.target.value)
+                                }
+                                className="px-3 py-2 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface"
+                              />
+                            </label>
+
+                            <label className="flex flex-col gap-1">
+                              <span className="text-xs font-semibold text-on-surface">Etiqueta (Badge)</span>
+                              <input
+                                type="text"
+                                value={photo.badge || ''}
+                                onChange={(e) =>
+                                  handleUpdateGalleryPhoto(idx, 'badge', e.target.value)
+                                }
+                                className="px-3 py-2 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface"
+                              />
+                            </label>
+
+                            <label className="flex flex-col gap-1">
+                              <span className="text-xs font-semibold text-on-surface">Categoría</span>
+                              <select
+                                value={photo.category || 'especialidades'}
+                                onChange={(e) =>
+                                  handleUpdateGalleryPhoto(idx, 'category', e.target.value)
+                                }
+                                className="px-3 py-2 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface"
+                              >
+                                <option value="salon">Salón y Ambiente</option>
+                                <option value="wok">Cocina al Wok</option>
+                                <option value="especialidades">Especialidades</option>
+                              </select>
+                            </label>
+
+                            <label className="flex flex-col gap-1">
+                              <span className="text-xs font-semibold text-on-surface">URL de imagen</span>
+                              <input
+                                type="text"
+                                value={photo.src || ''}
+                                onChange={(e) =>
+                                  handleUpdateGalleryPhoto(idx, 'src', e.target.value)
+                                }
+                                placeholder="https://..."
+                                className="px-3 py-2 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface"
+                              />
+                            </label>
+
+                            <label className="sm:col-span-2 flex flex-col gap-1">
+                              <span className="text-xs font-semibold text-on-surface">Descripción</span>
+                              <input
+                                type="text"
+                                value={photo.caption || ''}
+                                onChange={(e) =>
+                                  handleUpdateGalleryPhoto(idx, 'caption', e.target.value)
+                                }
+                                className="px-3 py-2 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface"
+                              />
+                            </label>
+                          </div>
+
+                          <div className="md:col-span-2 flex md:flex-col items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              aria-label={`Subir foto ${idx + 1}`}
+                              disabled={idx === 0}
+                              onClick={() => handleMoveGalleryPhoto(idx, -1)}
+                              className="w-8 h-8 rounded border border-outline-variant bg-surface text-on-surface disabled:opacity-40 flex items-center justify-center"
+                            >
+                              <span className="material-symbols-outlined text-base" aria-hidden="true">
+                                arrow_upward
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Bajar foto ${idx + 1}`}
+                              disabled={idx === galleryPhotos.length - 1}
+                              onClick={() => handleMoveGalleryPhoto(idx, 1)}
+                              className="w-8 h-8 rounded border border-outline-variant bg-surface text-on-surface disabled:opacity-40 flex items-center justify-center"
+                            >
+                              <span className="material-symbols-outlined text-base" aria-hidden="true">
+                                arrow_downward
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Eliminar foto ${idx + 1}`}
+                              onClick={() => handleRemoveGalleryPhoto(idx)}
+                              className="w-8 h-8 rounded bg-error text-on-error flex items-center justify-center"
+                            >
+                              <span className="material-symbols-outlined text-base" aria-hidden="true">
+                                delete
+                              </span>
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
-                {/* 5. Ubicación y Horarios */}
+                {/* 6. Ubicación y Horarios */}
                 <div className="p-4 rounded-lg bg-surface border border-outline-variant flex flex-col gap-4">
                   <h3 className="text-sm font-bold uppercase tracking-wider text-vermilion">
                     Ubicación y Horarios
@@ -1450,7 +1672,7 @@ export function AdminPage({
                   </div>
                 </div>
 
-                {/* 6. Footer y Carga / Flotante */}
+                {/* 7. Footer y Carga / Flotante */}
                 <div className="p-4 rounded-lg bg-surface border border-outline-variant flex flex-col gap-4">
                   <h3 className="text-sm font-bold uppercase tracking-wider text-vermilion">
                     Footer, Carga y Botón Flotante
@@ -1568,7 +1790,7 @@ export function AdminPage({
                       check
                     </span>
                     <span>
-                      {saving ? 'Guardando...' : 'Guardar textos y promoción'}
+                      {saving ? 'Guardando...' : 'Guardar textos, galería y promoción'}
                     </span>
                   </button>
                 </div>

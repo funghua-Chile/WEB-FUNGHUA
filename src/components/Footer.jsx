@@ -1,7 +1,5 @@
+import logoFungHuaImg from '../assets/logofunghua.png';
 import { RESTAURANT_CONFIG } from '../config/restaurant.config';
-
-const LOGO_URL =
-  'https://lh3.googleusercontent.com/aida/ALJJyrAHwNGZoyxnhousDPXbIG95yAG8P6sBi5osDMhmBeeCNKWS1f6Y7hvntstxwXDARxpQqprEI0fiRkFpvf5HjIOUlBwffjeOR43dzZ_73UUwtnRdlGqGEPVPV4jgyNZwJvG_TLdWhr1Ekrwyg4ktN8hGR3zgcn6KDwNAzBufNL8_rhWG2TxkIhFtj_8UJNyFVg3R148SCbOzdbjoqgTbmdJk0-STNtl1Tl-5it0E6QLG4ctEoJ1-YRVjfEQ';
 
 export function Footer({ siteContent }) {
   const content = {
@@ -25,31 +23,49 @@ export function Footer({ siteContent }) {
 
   return (
     <footer className="bg-lacquer-deep text-on-lacquer-deep border-t border-aged-gold/30 py-8">
-      <div className="max-w-7xl mx-auto px-5 md:px-8 grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
-        <div className="flex flex-col gap-2">
-          <img
-            src={LOGO_URL}
-            alt={RESTAURANT_CONFIG.brand.fullName}
-            className="h-14 w-auto object-contain self-start"
-          />
-          <p className="text-xs text-on-lacquer-deep/80 max-w-xs leading-relaxed">
-            {descriptionText}
-          </p>
-        </div>
+      <div className="max-w-7xl mx-auto px-5 md:px-8 flex flex-col gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+          {/* Columna izquierda: marca + descripción y logo móvil a la derecha */}
+          <div className="md:col-span-5 flex items-start justify-between gap-3 md:block">
+            <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+              <p className="font-headline text-lg font-semibold leading-snug text-aged-gold">
+                {RESTAURANT_CONFIG.brand.fullName} · {RESTAURANT_CONFIG.brand.chineseTitle}
+              </p>
+              <p className="text-xs text-on-lacquer-deep/80 max-w-sm leading-relaxed">
+                {descriptionText}
+              </p>
+            </div>
+            <img
+              src={logoFungHuaImg}
+              alt={`Logo ${RESTAURANT_CONFIG.brand.fullName}`}
+              className="md:hidden h-12 w-auto max-w-[96px] object-contain shrink-0 drop-shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
+            />
+          </div>
 
-        <div className="flex flex-col gap-1.5">
-          <h3 className="text-base font-semibold text-aged-gold">{addressHeading}</h3>
-          <p className="text-xs text-on-lacquer-deep/85">
-            {addressText}
-          </p>
-          {RESTAURANT_CONFIG.schedule.map((slot) => (
-            <p key={slot.id} className="text-xs text-on-lacquer-deep/85 tabular-nums">
-              {slot.days}: {slot.hours}
+          {/* Columna central: dirección y horarios */}
+          <div className="md:col-span-4 flex flex-col gap-1.5">
+            <h3 className="text-base font-semibold text-aged-gold">{addressHeading}</h3>
+            <p className="text-xs text-on-lacquer-deep/85">
+              {addressText}
             </p>
-          ))}
+            {RESTAURANT_CONFIG.schedule.map((slot) => (
+              <p key={slot.id} className="text-xs text-on-lacquer-deep/85 tabular-nums">
+                {slot.days}: {slot.hours}
+              </p>
+            ))}
+          </div>
+
+          {/* Esquina superior derecha en escritorio: sin cambios */}
+          <div className="hidden md:flex md:col-span-3 items-start justify-start md:justify-end">
+            <img
+              src={logoFungHuaImg}
+              alt={`Logo ${RESTAURANT_CONFIG.brand.fullName}`}
+              className="h-16 sm:h-20 w-auto max-w-[140px] object-contain shrink-0 drop-shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
+            />
+          </div>
         </div>
 
-        <div className="flex flex-col gap-4 md:items-end md:justify-end">
+        <div className="pt-4 border-t border-aged-gold/15">
           <p className="text-xs text-on-lacquer-deep/60">
             {copyrightText}
           </p>

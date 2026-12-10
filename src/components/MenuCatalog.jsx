@@ -2,8 +2,71 @@ import { useEffect, useMemo, useState } from 'react';
 import fotoMenu from '../assets/fotofondo5.jpg';
 import { RESTAURANT_CONFIG } from '../config/restaurant.config';
 
+const DEFAULT_MENU_PDF_URL =
+  'https://dyeajivtrjxdbywwzgdz.supabase.co/storage/v1/object/public/CARTA/cartafunghua2027.pdf';
+
 function formatCLP(value) {
   return `$${Number(value || 0).toLocaleString('es-CL')} CLP`;
+}
+
+function EyeIcon({ className = 'w-4 h-4' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+function ListViewIcon({ className = 'w-4 h-4' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <line x1="8" y1="6" x2="21" y2="6" />
+      <line x1="8" y1="12" x2="21" y2="12" />
+      <line x1="8" y1="18" x2="21" y2="18" />
+      <circle cx="4" cy="6" r="1" fill="currentColor" stroke="none" />
+      <circle cx="4" cy="12" r="1" fill="currentColor" stroke="none" />
+      <circle cx="4" cy="18" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function CardsViewIcon({ className = 'w-4 h-4' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+    </svg>
+  );
 }
 
 export function MenuCatalog({
@@ -17,6 +80,7 @@ export function MenuCatalog({
   const [internalCategoryId, setInternalCategoryId] = useState(defaultCatId);
   const [query, setQuery] = useState('');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [viewMode, setViewMode] = useState('list');
 
   const content = {
     ...RESTAURANT_CONFIG.defaultSiteContent,
@@ -87,6 +151,12 @@ export function MenuCatalog({
     content.menuAvailableLabel || 'Disponible';
   const soldOutLabel =
     content.menuSoldOutLabel || 'Agotado';
+  const viewPdfLabel =
+    content.menuViewPdfLabel || 'VER CARTA PDF';
+  const menuPdfUrl =
+    content.menuPdfUrl ||
+    RESTAURANT_CONFIG.contact?.menuPdfUrl ||
+    DEFAULT_MENU_PDF_URL;
 
   function handleSelectCategory(catId) {
     setQuery('');
@@ -105,8 +175,8 @@ export function MenuCatalog({
       className="relative z-20 scroll-mt-14 bg-surface bg-cover bg-center bg-no-repeat text-on-surface pt-10 pb-12 sm:pt-12 sm:pb-16 shadow-[0_-30px_60px_rgba(0,0,0,0.85)]"
     >
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Encabezado de categoría activa + Buscador sin card */}
-        <div className="flex flex-col justify-between gap-4 border-b border-outline-variant pb-5 sm:pb-6 md:flex-row md:items-end">
+        {/* Encabezado de categoría activa + Acciones */}
+        <div className="flex flex-col justify-between gap-4 border-b border-outline-variant pb-5 sm:pb-6 lg:flex-row lg:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-vermilion">
               {menuEyebrowLabel} · {RESTAURANT_CONFIG.brand.chineseTitle}
@@ -116,20 +186,67 @@ export function MenuCatalog({
             </h2>
           </div>
 
-          <div className="relative w-full md:w-80">
-            <span
-              aria-hidden="true"
-              className="material-symbols-outlined pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-on-surface-variant text-base"
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+            {/* Selector de vista: Lista (por defecto) o Cards */}
+            <div
+              role="group"
+              aria-label="Cambiar formato de visualización de la carta"
+              className="inline-flex shrink-0 rounded-lg border border-white/20 bg-black/65 backdrop-blur-md p-1"
             >
-              search
-            </span>
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={searchPlaceholderText}
-              className="w-full rounded-lg border border-outline-variant bg-surface-container-low/95 py-2 pr-3 pl-9 text-sm text-on-surface placeholder:text-outline focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
-            />
+              <button
+                type="button"
+                aria-pressed={viewMode === 'list'}
+                onClick={() => setViewMode('list')}
+                className={`inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  viewMode === 'list'
+                    ? 'bg-aged-gold text-on-aged-gold shadow-sm'
+                    : 'text-on-lacquer-deep/85 hover:text-aged-gold'
+                }`}
+              >
+                <ListViewIcon className="w-3.5 h-3.5 shrink-0" />
+                <span>Lista</span>
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={viewMode === 'cards'}
+                onClick={() => setViewMode('cards')}
+                className={`inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  viewMode === 'cards'
+                    ? 'bg-aged-gold text-on-aged-gold shadow-sm'
+                    : 'text-on-lacquer-deep/85 hover:text-aged-gold'
+                }`}
+              >
+                <CardsViewIcon className="w-3.5 h-3.5 shrink-0" />
+                <span>Cards</span>
+              </button>
+            </div>
+
+            <a
+              href={menuPdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-aged-gold/50 bg-black/65 backdrop-blur-md px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-aged-gold hover:bg-aged-gold hover:text-on-aged-gold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aged-gold"
+            >
+              <EyeIcon className="w-4 h-4 shrink-0" />
+              <span>{viewPdfLabel}</span>
+            </a>
+
+            <div className="relative w-full sm:w-72 md:w-80">
+              <span
+                aria-hidden="true"
+                className="material-symbols-outlined pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-on-surface-variant text-base"
+              >
+                search
+              </span>
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={searchPlaceholderText}
+                className="w-full rounded-lg border border-outline-variant bg-surface-container-low/95 py-2 pr-3 pl-9 text-sm text-on-surface placeholder:text-outline focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
+              />
+            </div>
           </div>
         </div>
 
@@ -227,7 +344,7 @@ export function MenuCatalog({
           })}
         </div>
 
-        {/* Cards con efecto cristal ahumado negro */}
+        {/* Contenido: Vacío / Lista horizontal (por defecto) / Cards */}
         {filteredItems.length === 0 ? (
           <div className="mt-6 sm:mt-8 rounded-2xl border border-white/20 bg-black/65 backdrop-blur-md p-8 text-center shadow-xl">
             <p className="text-sm font-medium text-on-lacquer-deep/85">
@@ -242,6 +359,68 @@ export function MenuCatalog({
                 {clearSearchLabel}
               </button>
             )}
+          </div>
+        ) : viewMode === 'list' ? (
+          <div className="mt-6 sm:mt-8 rounded-2xl border border-white/20 bg-black/70 backdrop-blur-md px-4 py-5 sm:px-7 sm:py-6 shadow-xl">
+            <h3 className="font-headline text-lg sm:text-xl font-bold uppercase tracking-wider text-aged-gold mb-3">
+              {normalizedQuery ? searchResultsTitle : activeCategoryName}
+            </h3>
+
+            <ul className="divide-y divide-white/45 border-y border-white/45">
+              {filteredItems.map((item) => {
+                const isAvailable = item.available !== false;
+                const badgeText =
+                  item.tag || (normalizedQuery ? categoryMap.get(item.categoryId) : '');
+
+                return (
+                  <li
+                    key={item.id}
+                    className="py-3 sm:py-3.5 transition-colors hover:bg-white/[0.04]"
+                  >
+                    <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                          <span className="text-sm sm:text-base font-semibold uppercase tracking-wide text-white">
+                            {item.name}
+                          </span>
+
+                          {item.description && (
+                            <span className="text-xs sm:text-sm font-normal text-on-lacquer-deep/80">
+                              ({item.description})
+                            </span>
+                          )}
+
+                          {badgeText && (
+                            <span className="inline-block rounded border border-aged-gold/40 bg-aged-gold/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-aged-gold">
+                              {badgeText}
+                            </span>
+                          )}
+
+                          {!isAvailable && (
+                            <span className="inline-block rounded border border-rose-400/40 bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-rose-300">
+                              {soldOutLabel}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                        <span
+                          className={`sm:hidden text-[11px] font-semibold ${
+                            isAvailable ? 'text-emerald-400' : 'text-rose-400'
+                          }`}
+                        >
+                          {isAvailable ? availableLabel : soldOutLabel}
+                        </span>
+                        <span className="tabular-nums text-sm sm:text-base font-bold text-white whitespace-nowrap">
+                          {formatCLP(item.price)}
+                        </span>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         ) : (
           <div className="mt-6 sm:mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5 items-stretch">

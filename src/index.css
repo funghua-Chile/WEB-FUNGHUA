@@ -27,15 +27,26 @@
   --color-error: #BA1A1A;
   --color-on-error: #FFFFFF;
 
-  --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-headline: "Cormorant Garamond", Georgia, serif;
+  --font-display: "Oswald", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-headline: "Oswald", "Plus Jakarta Sans", system-ui, sans-serif;
   --font-title: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-label: "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
+@layer base {
+  h1,
+  h2,
+  h3,
+  .font-headline,
+  .font-editorial {
+    font-family: "Oswald", "Plus Jakarta Sans", system-ui, sans-serif;
+    letter-spacing: 0.02em;
+  }
+}
+
 .font-headline {
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: "Oswald", "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
 .font-body {
