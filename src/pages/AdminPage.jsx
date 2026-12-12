@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import logoFungHuaImg from '../assets/logofunghua.png';
 import { RESTAURANT_CONFIG } from '../config/restaurant.config';
-
-const LOGO_URL =
-  'https://lh3.googleusercontent.com/aida/ALJJyrAHwNGZoyxnhousDPXbIG95yAG8P6sBi5osDMhmBeeCNKWS1f6Y7hvntstxwXDARxpQqprEI0fiRkFpvf5HjIOUlBwffjeOR43dzZ_73UUwtnRdlGqGEPVPV4jgyNZwJvG_TLdWhr1Ekrwyg4ktN8hGR3zgcn6KDwNAzBufNL8_rhWG2TxkIhFtj_8UJNyFVg3R148SCbOzdbjoqgTbmdJk0-STNtl1Tl-5it0E6QLG4ctEoJ1-YRVjfEQ';
 
 const PRESET_DISH_IMAGES = [
   {
@@ -357,17 +355,17 @@ export function AdminPage({
       {/* Encabezado superior de la página /admin */}
       <header className="bg-lacquer-deep text-on-lacquer-deep border-b border-aged-gold/30">
         <div className="max-w-7xl mx-auto px-5 md:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             <img
-              src={LOGO_URL}
+              src={logoFungHuaImg}
               alt={RESTAURANT_CONFIG.brand.fullName}
-              className="h-11 w-auto object-contain"
+              className="h-14 sm:h-16 w-auto max-w-[140px] object-contain shrink-0"
             />
             <div>
-              <h1 className="font-headline text-2xl sm:text-3xl font-semibold text-on-lacquer-deep">
+              <h1 className="font-headline text-2xl sm:text-3xl font-semibold text-on-lacquer-deep leading-tight">
                 Panel de Administración · {RESTAURANT_CONFIG.brand.chineseTitle}
               </h1>
-              <p className="text-xs text-aged-gold">
+              <p className="text-xs text-aged-gold mt-0.5">
                 Ruta privada /admin · Carta, precios en CLP, fotografías y promociones
               </p>
             </div>
@@ -553,207 +551,237 @@ export function AdminPage({
                   </div>
                 </div>
 
-                {/* Formulario Agregar / Editar */}
+                {/* Formulario Agregar / Editar compacto y estructurado */}
                 <form
                   onSubmit={handleDishSubmit}
-                  className="grid grid-cols-1 md:grid-cols-12 gap-4 p-6 rounded-xl bg-surface-container-low border border-outline-variant"
+                  className="p-6 rounded-2xl bg-surface-container-low border border-outline-variant flex flex-col gap-5 shadow-sm"
                 >
-                  <div className="md:col-span-12 flex items-center justify-between border-b border-outline-variant pb-3">
-                    <h2 className="text-lg font-semibold text-on-surface">
-                      {editingId
-                        ? 'Editar Plato / Bebida'
-                        : 'Agregar o Editar Plato / Bebida'}
-                    </h2>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant pb-3.5">
+                    <div>
+                      <h2 className="font-headline text-xl font-semibold text-on-surface">
+                        {editingId
+                          ? 'Editar Plato / Bebida'
+                          : 'Agregar o Editar Plato / Bebida'}
+                      </h2>
+                      <p className="text-xs text-on-surface-variant mt-0.5">
+                        Completa los datos del ítem, ajusta su precio en CLP y define su fotografía.
+                      </p>
+                    </div>
                     {editingId && (
                       <button
                         type="button"
                         onClick={resetForm}
-                        className="px-3 py-1 rounded border border-outline text-on-surface text-xs font-semibold"
+                        className="px-3.5 py-1.5 rounded-lg border border-outline bg-surface text-on-surface hover:bg-surface-container transition-colors text-xs font-semibold"
                       >
                         Cancelar edición
                       </button>
                     )}
                   </div>
 
-                  <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <label className="flex flex-col gap-1">
-                      <span className="text-xs font-semibold text-on-surface">
-                        Nombre del ítem
-                      </span>
-                      <input
-                        type="text"
-                        required
-                        value={form.name}
-                        onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-                        placeholder="Ej. Te Pan Sau"
-                        className="px-4 py-2 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
-                      />
-                    </label>
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    {/* Columna izquierda: Datos del plato en filas limpias */}
+                    <div className="lg:col-span-7 flex flex-col gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <label className="flex flex-col gap-1.5">
+                          <span className="text-xs font-semibold text-on-surface">
+                            Nombre del ítem
+                          </span>
+                          <input
+                            type="text"
+                            required
+                            value={form.name}
+                            onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+                            placeholder="Ej. Te Pan Sau"
+                            className="px-4 py-2.5 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
+                          />
+                        </label>
 
-                    <label className="flex flex-col gap-1">
-                      <span className="text-xs font-semibold text-on-surface">
-                        Categoría
-                      </span>
-                      <select
-                        value={form.categoryId}
-                        onChange={(e) =>
-                          setForm((p) => ({ ...p, categoryId: e.target.value }))
-                        }
-                        className="px-4 py-2 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
-                      >
-                        {categories.map((cat) => (
-                          <option key={cat.id} value={cat.id}>
-                            {cat.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                        <label className="flex flex-col gap-1.5">
+                          <span className="text-xs font-semibold text-on-surface">
+                            Categoría
+                          </span>
+                          <select
+                            value={form.categoryId}
+                            onChange={(e) =>
+                              setForm((p) => ({ ...p, categoryId: e.target.value }))
+                            }
+                            className="px-4 py-2.5 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
+                          >
+                            {categories.map((cat) => (
+                              <option key={cat.id} value={cat.id}>
+                                {cat.name}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      </div>
 
-                    <label className="flex flex-col gap-1">
-                      <span className="text-xs font-semibold text-on-surface">
-                        Precio (CLP)
-                      </span>
-                      <input
-                        type="number"
-                        required
-                        min="0"
-                        step="100"
-                        value={form.price}
-                        onChange={(e) => setForm((p) => ({ ...p, price: e.target.value }))}
-                        placeholder="22900"
-                        className="px-4 py-2 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface tabular-nums focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
-                      />
-                    </label>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <label className="flex flex-col gap-1.5">
+                          <span className="text-xs font-semibold text-on-surface">
+                            Precio (CLP)
+                          </span>
+                          <input
+                            type="number"
+                            required
+                            min="0"
+                            step="100"
+                            value={form.price}
+                            onChange={(e) => setForm((p) => ({ ...p, price: e.target.value }))}
+                            placeholder="22900"
+                            className="px-4 py-2.5 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface tabular-nums focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
+                          />
+                        </label>
 
-                    <label className="flex flex-col gap-1">
-                      <span className="text-xs font-semibold text-on-surface">
-                        Etiqueta editorial
-                      </span>
-                      <input
-                        type="text"
-                        value={form.tag}
-                        onChange={(e) => setForm((p) => ({ ...p, tag: e.target.value }))}
-                        placeholder="Ej. Parrilla China, Nidos, Clásico"
-                        className="px-4 py-2 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
-                      />
-                    </label>
+                        <label className="flex flex-col gap-1.5">
+                          <span className="text-xs font-semibold text-on-surface">
+                            Etiqueta editorial
+                          </span>
+                          <input
+                            type="text"
+                            value={form.tag}
+                            onChange={(e) => setForm((p) => ({ ...p, tag: e.target.value }))}
+                            placeholder="Ej. Parrilla China, Nidos, Clásico"
+                            className="px-4 py-2.5 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
+                          />
+                        </label>
+                      </div>
 
-                    <label className="sm:col-span-2 flex flex-col gap-1">
-                      <span className="text-xs font-semibold text-on-surface">
-                        Descripción
-                      </span>
-                      <input
-                        type="text"
-                        value={form.description}
-                        onChange={(e) =>
-                          setForm((p) => ({ ...p, description: e.target.value }))
-                        }
-                        placeholder="Ingredientes y preparación al wok..."
-                        className="px-4 py-2 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
-                      />
-                    </label>
-                  </div>
-
-                  {/* Vista previa 4:3 + Selector + Subida + Eliminar imagen */}
-                  <div className="md:col-span-4 flex flex-col justify-between gap-2.5">
-                    <label className="flex flex-col gap-1">
-                      <span className="text-xs font-semibold text-on-surface">
-                        Fotografía (4:3)
-                      </span>
-                      <select
-                        value={
-                          !form.imageUrl
-                            ? '__none__'
-                            : matchingPreset
-                              ? form.imageUrl
-                              : '__custom__'
-                        }
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          if (val === '__none__') {
-                            setForm((p) => ({ ...p, imageUrl: '' }));
-                          } else if (val !== '__custom__') {
-                            setForm((p) => ({ ...p, imageUrl: val }));
-                          }
-                        }}
-                        className="px-3.5 py-2 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
-                      >
-                        <option value="__none__">Sin fotografía</option>
-                        {PRESET_DISH_IMAGES.map((preset) => (
-                          <option key={preset.label} value={preset.url}>
-                            {preset.label}
-                          </option>
-                        ))}
-                        {!matchingPreset && form.imageUrl && (
-                          <option value="__custom__">Imagen subida / personalizada</option>
-                        )}
-                      </select>
-                    </label>
-
-                    <div className="aspect-[4/3] w-full rounded-lg overflow-hidden border border-outline-variant bg-lacquer-charcoal flex items-center justify-center">
-                      {form.imageUrl ? (
-                        <img
-                          src={form.imageUrl}
-                          alt="Vista previa del plato"
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <span className="text-xs text-on-lacquer-deep/70 px-3 text-center">
-                          Sin fotografía asignada
+                      <label className="flex flex-col gap-1.5">
+                        <span className="text-xs font-semibold text-on-surface">
+                          Descripción
                         </span>
-                      )}
+                        <textarea
+                          rows={3}
+                          value={form.description}
+                          onChange={(e) =>
+                            setForm((p) => ({ ...p, description: e.target.value }))
+                          }
+                          placeholder="Ingredientes, porciones y preparación al wok..."
+                          className="px-4 py-2.5 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface leading-relaxed focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none resize-none"
+                        />
+                      </label>
+
+                      <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-outline-variant">
+                        <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={form.available !== false}
+                            onChange={(e) =>
+                              setForm((p) => ({ ...p, available: e.target.checked }))
+                            }
+                            className="h-4 w-4 rounded border-outline-variant text-vermilion focus:ring-vermilion"
+                          />
+                          <span className="text-xs font-semibold text-on-surface">
+                            Disponible en la carta pública
+                          </span>
+                        </label>
+
+                        <button
+                          type="submit"
+                          disabled={saving || uploadingImage}
+                          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-vermilion text-on-vermilion hover:bg-primary-container hover:text-on-primary-container transition-colors text-sm font-semibold disabled:opacity-60 shadow-sm"
+                        >
+                          <span className="material-symbols-outlined text-base" aria-hidden="true">
+                            save
+                          </span>
+                          <span>
+                            {saving
+                              ? 'Guardando...'
+                              : editingId
+                                ? 'Guardar cambios'
+                                : 'Agregar a la carta'}
+                          </span>
+                        </button>
+                      </div>
                     </div>
 
-                    {form.imageUrl && (
-                      <button
-                        type="button"
-                        onClick={handleRemoveImage}
-                        disabled={saving || uploadingImage}
-                        className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-error/50 bg-error/10 hover:bg-error hover:text-on-error text-error transition-colors text-xs font-semibold"
-                      >
-                        <span className="material-symbols-outlined text-base" aria-hidden="true">
-                          delete
+                    {/* Columna derecha: Módulo compacto de Fotografía 4:3 */}
+                    <div className="lg:col-span-5 p-4 rounded-xl bg-surface border border-outline-variant flex flex-col gap-3">
+                      <label className="flex flex-col gap-1.5">
+                        <span className="text-xs font-semibold text-on-surface">
+                          Fotografía (4:3)
                         </span>
-                        <span>Eliminar imagen</span>
-                      </button>
-                    )}
+                        <select
+                          value={
+                            !form.imageUrl
+                              ? '__none__'
+                              : matchingPreset
+                                ? form.imageUrl
+                                : '__custom__'
+                          }
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            if (val === '__none__') {
+                              setForm((p) => ({ ...p, imageUrl: '' }));
+                            } else if (val !== '__custom__') {
+                              setForm((p) => ({ ...p, imageUrl: val }));
+                            }
+                          }}
+                          className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
+                        >
+                          <option value="__none__">Sin fotografía</option>
+                          {PRESET_DISH_IMAGES.map((preset) => (
+                            <option key={preset.label} value={preset.url}>
+                              {preset.label}
+                            </option>
+                          ))}
+                          {!matchingPreset && form.imageUrl && (
+                            <option value="__custom__">Imagen subida / personalizada</option>
+                          )}
+                        </select>
+                      </label>
 
-                    <label className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-outline-variant bg-surface hover:bg-surface-container text-on-surface text-xs font-semibold cursor-pointer transition-colors">
-                      <span className="material-symbols-outlined text-base" aria-hidden="true">
-                        upload
-                      </span>
-                      <span>
-                        {uploadingImage
-                          ? 'Subiendo foto...'
-                          : form.imageUrl
-                            ? 'Cambiar foto desde dispositivo'
-                            : 'Subir foto desde dispositivo'}
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        disabled={uploadingImage || saving}
-                        onChange={handleFileChange}
-                        className="hidden"
-                      />
-                    </label>
+                      <div className="aspect-[4/3] w-full max-h-52 rounded-lg overflow-hidden border border-outline-variant bg-lacquer-charcoal flex items-center justify-center">
+                        {form.imageUrl ? (
+                          <img
+                            src={form.imageUrl}
+                            alt="Vista previa del plato"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <span className="text-xs text-on-lacquer-deep/70 px-3 text-center">
+                            Sin fotografía asignada
+                          </span>
+                        )}
+                      </div>
 
-                    <button
-                      type="submit"
-                      disabled={saving || uploadingImage}
-                      className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-vermilion text-on-vermilion hover:bg-primary-container hover:text-on-primary-container transition-colors text-sm font-semibold disabled:opacity-60"
-                    >
-                      <span className="material-symbols-outlined text-base" aria-hidden="true">
-                        save
-                      </span>
-                      <span>
-                        {saving
-                          ? 'Guardando...'
-                          : editingId
-                          ? 'Guardar cambios'
-                          : 'Agregar a la carta'}
-                      </span>
-                    </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-low hover:bg-surface-container text-on-surface text-xs font-semibold cursor-pointer transition-colors">
+                          <span className="material-symbols-outlined text-base" aria-hidden="true">
+                            upload
+                          </span>
+                          <span>
+                            {uploadingImage
+                              ? 'Subiendo foto...'
+                              : form.imageUrl
+                                ? 'Cambiar foto'
+                                : 'Subir foto desde dispositivo'}
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            disabled={uploadingImage || saving}
+                            onChange={handleFileChange}
+                            className="hidden"
+                          />
+                        </label>
+
+                        {form.imageUrl && (
+                          <button
+                            type="button"
+                            onClick={handleRemoveImage}
+                            disabled={saving || uploadingImage}
+                            className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg border border-error/50 bg-error/10 hover:bg-error hover:text-on-error text-error transition-colors text-xs font-semibold"
+                          >
+                            <span className="material-symbols-outlined text-base" aria-hidden="true">
+                              delete
+                            </span>
+                            <span>Quitar</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </form>
 
@@ -1419,7 +1447,7 @@ export function AdminPage({
                         rows={2}
                         value={contentForm.galleryPageSubtitle || ''}
                         onChange={(e) => updateContentField('galleryPageSubtitle', e.target.value)}
-                        placeholder="Un recorrido visual por nuestro salón, la cocina al wok y las preparaciones tradicionales..."
+                        placeholder="Un recorrido visual por nuestro salón, nuestros platos y las preparaciones tradicionales..."
                         className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface"
                       />
                     </label>
@@ -1496,14 +1524,14 @@ export function AdminPage({
                             <label className="flex flex-col gap-1">
                               <span className="text-xs font-semibold text-on-surface">Categoría</span>
                               <select
-                                value={photo.category || 'especialidades'}
+                                value={photo.category === 'wok' ? 'platos' : photo.category || 'especialidades'}
                                 onChange={(e) =>
                                   handleUpdateGalleryPhoto(idx, 'category', e.target.value)
                                 }
                                 className="px-3 py-2 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface"
                               >
                                 <option value="salon">Salón y Ambiente</option>
-                                <option value="wok">Cocina al Wok</option>
+                                <option value="platos">Platos</option>
                                 <option value="especialidades">Especialidades</option>
                               </select>
                             </label>
