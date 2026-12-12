@@ -359,11 +359,11 @@ export function AdminPage({
             <img
               src={logoFungHuaImg}
               alt={RESTAURANT_CONFIG.brand.fullName}
-              className="h-14 sm:h-16 w-auto max-w-[140px] object-contain shrink-0"
+              className="hidden sm:block sm:h-16 w-auto max-w-[140px] object-contain shrink-0"
             />
             <div>
               <h1 className="font-headline text-2xl sm:text-3xl font-semibold text-on-lacquer-deep leading-tight">
-                Panel de Administración · {RESTAURANT_CONFIG.brand.chineseTitle}
+                Panel de Administración
               </h1>
               <p className="text-xs text-aged-gold mt-0.5">
                 Ruta privada /admin · Carta, precios en CLP, fotografías y promociones
