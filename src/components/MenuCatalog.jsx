@@ -1,12 +1,127 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import fotoMenu from '../assets/fotofondo5.jpg';
 import { RESTAURANT_CONFIG } from '../config/restaurant.config';
 
 const DEFAULT_MENU_PDF_URL =
   'https://dyeajivtrjxdbywwzgdz.supabase.co/storage/v1/object/public/CARTA/cartafunghua2027.pdf';
 
+const SMOOTH_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
 function formatCLP(value) {
   return `$${Number(value || 0).toLocaleString('es-CL')} CLP`;
+}
+
+function getPeopleCountRank(item) {
+  const text = `${item?.name || ''} ${item?.description || ''}`.toUpperCase();
+  const match = text.match(/(\d+)\s*PERSONAS?/);
+  if (match) {
+    return Number(match[1]);
+  }
+  return Number.MAX_SAFE_INTEGER;
+}
+
+function sortMenuItems(list = []) {
+  return [...list].sort((a, b) => {
+    const rankA = getPeopleCountRank(a);
+    const rankB = getPeopleCountRank(b);
+    if (rankA !== rankB) {
+      return rankA - rankB;
+    }
+    const orderA = typeof a?.sortOrder === 'number' ? a.sortOrder : 0;
+    const orderB = typeof b?.sortOrder === 'number' ? b.sortOrder : 0;
+    return orderA - orderB;
+  });
+}
+
+function useMenuReveal(resetKey = '', threshold = 0.08) {
+  const ref = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    setIsVisible(false);
+    const node = ref.current;
+    if (!node) return;
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setIsVisible(true);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold,
+        rootMargin: '0px 0px -24px 0px',
+      }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [resetKey, threshold]);
+
+  return [ref, isVisible];
+}
+
+function MenuRevealBlock({
+  children,
+  className = '',
+  delayMs = 0,
+  yOffset = 18,
+  resetKey = '',
+}) {
+  const [ref, isVisible] = useMenuReveal(resetKey, 0.08);
+
+  return (
+    <div
+      ref={ref}
+      style={{
+        transitionProperty: 'opacity, transform',
+        transitionDuration: '1100ms',
+        transitionTimingFunction: SMOOTH_EASING,
+        transitionDelay: isVisible ? `${delayMs}ms` : '0ms',
+        transform: isVisible ? 'translate3d(0, 0, 0)' : `translate3d(0, ${yOffset}px, 0)`,
+      }}
+      className={`motion-reduce:transition-none motion-reduce:transform-none ${
+        isVisible ? 'opacity-100' : 'opacity-0'
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+function MenuCardReveal({ children, className = '', delayMs = 0, resetKey = '' }) {
+  const [ref, isVisible] = useMenuReveal(resetKey, 0.08);
+
+  return (
+    <article
+      ref={ref}
+      style={{
+        transitionProperty: 'opacity, transform, border-color, background-color',
+        transitionDuration: '1100ms',
+        transitionTimingFunction: SMOOTH_EASING,
+        transitionDelay: isVisible ? `${delayMs}ms` : '0ms',
+        transform: isVisible ? 'translate3d(0, 0, 0)' : 'translate3d(0, 20px, 0)',
+      }}
+      className={`motion-reduce:transition-none motion-reduce:transform-none ${
+        isVisible ? 'opacity-100' : 'opacity-0'
+      } ${className}`}
+    >
+      {children}
+    </article>
+  );
 }
 
 function EyeIcon({ className = 'w-4 h-4' }) {
@@ -111,7 +226,7 @@ export function MenuCatalog({
   }, [categories]);
 
   const filteredItems = useMemo(() => {
-    return items.filter((item) => {
+    const matched = items.filter((item) => {
       const catName = (categoryMap.get(item.categoryId) || '').toLowerCase();
       const matchesQuery =
         !normalizedQuery ||
@@ -123,6 +238,8 @@ export function MenuCatalog({
       if (normalizedQuery) return matchesQuery;
       return item.categoryId === activeCategoryId;
     });
+
+    return sortMenuItems(matched);
   }, [items, activeCategoryId, normalizedQuery, categoryMap]);
 
   const activeCategoryName =
@@ -158,6 +275,8 @@ export function MenuCatalog({
     RESTAURANT_CONFIG.contact?.menuPdfUrl ||
     DEFAULT_MENU_PDF_URL;
 
+  const contentResetKey = `${activeCategoryId}-${normalizedQuery}-${viewMode}`;
+
   function handleSelectCategory(catId) {
     setQuery('');
     if (onSelectCategory) {
@@ -176,79 +295,81 @@ export function MenuCatalog({
     >
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Encabezado de categoría activa + Acciones */}
-        <div className="flex flex-col justify-between gap-4 border-b border-outline-variant pb-5 sm:pb-6 lg:flex-row lg:items-end">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-vermilion">
-              {menuEyebrowLabel} · {RESTAURANT_CONFIG.brand.chineseTitle}
-            </p>
-            <h2 className="font-headline mt-1 text-3xl font-bold text-white sm:text-4xl">
-              {normalizedQuery ? searchResultsTitle : activeCategoryName}
-            </h2>
-          </div>
-
-          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
-            {/* Selector de vista: Lista (por defecto) o Cards */}
-            <div
-              role="group"
-              aria-label="Cambiar formato de visualización de la carta"
-              className="inline-flex shrink-0 rounded-lg border border-white/20 bg-black/65 backdrop-blur-md p-1"
-            >
-              <button
-                type="button"
-                aria-pressed={viewMode === 'list'}
-                onClick={() => setViewMode('list')}
-                className={`inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  viewMode === 'list'
-                    ? 'bg-aged-gold text-on-aged-gold shadow-sm'
-                    : 'text-on-lacquer-deep/85 hover:text-aged-gold'
-                }`}
-              >
-                <ListViewIcon className="w-3.5 h-3.5 shrink-0" />
-                <span>Lista</span>
-              </button>
-
-              <button
-                type="button"
-                aria-pressed={viewMode === 'cards'}
-                onClick={() => setViewMode('cards')}
-                className={`inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  viewMode === 'cards'
-                    ? 'bg-aged-gold text-on-aged-gold shadow-sm'
-                    : 'text-on-lacquer-deep/85 hover:text-aged-gold'
-                }`}
-              >
-                <CardsViewIcon className="w-3.5 h-3.5 shrink-0" />
-                <span>Cards</span>
-              </button>
+        <MenuRevealBlock delayMs={0} yOffset={16}>
+          <div className="flex flex-col justify-between gap-4 border-b border-outline-variant pb-5 sm:pb-6 lg:flex-row lg:items-end">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-vermilion">
+                {menuEyebrowLabel} · {RESTAURANT_CONFIG.brand.chineseTitle}
+              </p>
+              <h2 className="font-headline mt-1 text-3xl font-bold text-white sm:text-4xl">
+                {normalizedQuery ? searchResultsTitle : activeCategoryName}
+              </h2>
             </div>
 
-            <a
-              href={menuPdfUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-aged-gold/50 bg-black/65 backdrop-blur-md px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-aged-gold hover:bg-aged-gold hover:text-on-aged-gold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aged-gold"
-            >
-              <EyeIcon className="w-4 h-4 shrink-0" />
-              <span>{viewPdfLabel}</span>
-            </a>
-
-            <div className="relative w-full sm:w-72 md:w-80">
-              <span
-                aria-hidden="true"
-                className="material-symbols-outlined pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-on-surface-variant text-base"
+            <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+              {/* Selector de vista: Lista (por defecto) o Cards */}
+              <div
+                role="group"
+                aria-label="Cambiar formato de visualización de la carta"
+                className="inline-flex shrink-0 rounded-lg border border-white/20 bg-black/65 backdrop-blur-md p-1"
               >
-                search
-              </span>
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={searchPlaceholderText}
-                className="w-full rounded-lg border border-outline-variant bg-surface-container-low/95 py-2 pr-3 pl-9 text-sm text-on-surface placeholder:text-outline focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
-              />
+                <button
+                  type="button"
+                  aria-pressed={viewMode === 'list'}
+                  onClick={() => setViewMode('list')}
+                  className={`inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    viewMode === 'list'
+                      ? 'bg-aged-gold text-on-aged-gold shadow-sm'
+                      : 'text-on-lacquer-deep/85 hover:text-aged-gold'
+                  }`}
+                >
+                  <ListViewIcon className="w-3.5 h-3.5 shrink-0" />
+                  <span>Lista</span>
+                </button>
+
+                <button
+                  type="button"
+                  aria-pressed={viewMode === 'cards'}
+                  onClick={() => setViewMode('cards')}
+                  className={`inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    viewMode === 'cards'
+                      ? 'bg-aged-gold text-on-aged-gold shadow-sm'
+                      : 'text-on-lacquer-deep/85 hover:text-aged-gold'
+                  }`}
+                >
+                  <CardsViewIcon className="w-3.5 h-3.5 shrink-0" />
+                  <span>Cards</span>
+                </button>
+              </div>
+
+              <a
+                href={menuPdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-aged-gold/50 bg-black/65 backdrop-blur-md px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-aged-gold hover:bg-aged-gold hover:text-on-aged-gold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aged-gold"
+              >
+                <EyeIcon className="w-4 h-4 shrink-0" />
+                <span>{viewPdfLabel}</span>
+              </a>
+
+              <div className="relative w-full sm:w-72 md:w-80">
+                <span
+                  aria-hidden="true"
+                  className="material-symbols-outlined pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-on-surface-variant text-base"
+                >
+                  search
+                </span>
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={searchPlaceholderText}
+                  className="w-full rounded-lg border border-outline-variant bg-surface-container-low/95 py-2 pr-3 pl-9 text-sm text-on-surface placeholder:text-outline focus:border-vermilion focus:ring-1 focus:ring-vermilion focus:outline-none"
+                />
+              </div>
             </div>
           </div>
-        </div>
+        </MenuRevealBlock>
 
         {/* Selector desplegable en móvil con cristal negro */}
         <div className="mt-4 md:hidden">
@@ -318,35 +439,43 @@ export function MenuCatalog({
         </div>
 
         {/* Todos los filtros visibles en escritorio con cristal negro */}
-        <div
-          className="hidden md:flex mt-6 flex-wrap gap-2"
-          role="tablist"
-          aria-label="Categorías de la carta"
-        >
-          {categories.map((cat) => {
-            const active = !normalizedQuery && cat.id === activeCategoryId;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => handleSelectCategory(cat.id)}
-                className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
-                  active
-                    ? 'bg-vermilion text-on-vermilion border border-aged-gold/50 shadow-md'
-                    : 'border border-white/20 bg-black/65 backdrop-blur-md text-on-lacquer-deep hover:border-aged-gold/60 hover:text-aged-gold shadow-sm'
-                }`}
-              >
-                {cat.name}
-              </button>
-            );
-          })}
-        </div>
+        <MenuRevealBlock delayMs={100} yOffset={14}>
+          <div
+            className="hidden md:flex mt-6 flex-wrap gap-2"
+            role="tablist"
+            aria-label="Categorías de la carta"
+          >
+            {categories.map((cat) => {
+              const active = !normalizedQuery && cat.id === activeCategoryId;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleSelectCategory(cat.id)}
+                  className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                    active
+                      ? 'bg-vermilion text-on-vermilion border border-aged-gold/50 shadow-md'
+                      : 'border border-white/20 bg-black/65 backdrop-blur-md text-on-lacquer-deep hover:border-aged-gold/60 hover:text-aged-gold shadow-sm'
+                  }`}
+                >
+                  {cat.name}
+                </button>
+              );
+            })}
+          </div>
+        </MenuRevealBlock>
 
         {/* Contenido: Vacío / Lista horizontal (por defecto) / Cards */}
         {filteredItems.length === 0 ? (
-          <div className="mt-6 sm:mt-8 rounded-2xl border border-white/20 bg-black/65 backdrop-blur-md p-8 text-center shadow-xl">
+          <MenuRevealBlock
+            key={contentResetKey}
+            resetKey={contentResetKey}
+            delayMs={120}
+            yOffset={18}
+            className="mt-6 sm:mt-8 rounded-2xl border border-white/20 bg-black/65 backdrop-blur-md p-8 text-center shadow-xl"
+          >
             <p className="text-sm font-medium text-on-lacquer-deep/85">
               {emptyMessageText}
             </p>
@@ -359,9 +488,15 @@ export function MenuCatalog({
                 {clearSearchLabel}
               </button>
             )}
-          </div>
+          </MenuRevealBlock>
         ) : viewMode === 'list' ? (
-          <div className="mt-6 sm:mt-8 rounded-2xl border border-white/20 bg-black/70 backdrop-blur-md px-4 py-5 sm:px-7 sm:py-6 shadow-xl">
+          <MenuRevealBlock
+            key={contentResetKey}
+            resetKey={contentResetKey}
+            delayMs={120}
+            yOffset={18}
+            className="mt-6 sm:mt-8 rounded-2xl border border-white/20 bg-black/70 backdrop-blur-md px-4 py-5 sm:px-7 sm:py-6 shadow-xl"
+          >
             <h3 className="font-headline text-lg sm:text-xl font-bold uppercase tracking-wider text-aged-gold mb-3">
               {normalizedQuery ? searchResultsTitle : activeCategoryName}
             </h3>
@@ -377,31 +512,33 @@ export function MenuCatalog({
                     key={item.id}
                     className="py-3 sm:py-3.5 transition-colors hover:bg-white/[0.04]"
                   >
-                    <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                          <span className="text-sm sm:text-base font-semibold uppercase tracking-wide text-white">
-                            {item.name}
-                          </span>
+                    <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+                      <div className="min-w-0 flex-1 flex flex-col gap-0.5">
+                        <span className="text-sm sm:text-base font-semibold uppercase tracking-wide text-white">
+                          {item.name}
+                        </span>
 
-                          {item.description && (
-                            <span className="text-xs sm:text-sm font-normal text-on-lacquer-deep/80">
-                              ({item.description})
-                            </span>
-                          )}
+                        {(item.description || badgeText || !isAvailable) && (
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            {item.description && (
+                              <span className="text-xs sm:text-sm font-normal text-on-lacquer-deep/80 lg:max-w-[76%]">
+                                ({item.description})
+                              </span>
+                            )}
 
-                          {badgeText && (
-                            <span className="inline-block rounded border border-aged-gold/40 bg-aged-gold/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-aged-gold">
-                              {badgeText}
-                            </span>
-                          )}
+                            {badgeText && (
+                              <span className="inline-flex items-center rounded border border-aged-gold/40 bg-aged-gold/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-aged-gold shrink-0">
+                                {badgeText}
+                              </span>
+                            )}
 
-                          {!isAvailable && (
-                            <span className="inline-block rounded border border-rose-400/40 bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-rose-300">
-                              {soldOutLabel}
-                            </span>
-                          )}
-                        </div>
+                            {!isAvailable && (
+                              <span className="inline-flex items-center rounded border border-rose-400/40 bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-rose-300 shrink-0">
+                                {soldOutLabel}
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
@@ -421,18 +558,23 @@ export function MenuCatalog({
                 );
               })}
             </ul>
-          </div>
+          </MenuRevealBlock>
         ) : (
-          <div className="mt-6 sm:mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5 items-stretch">
-            {filteredItems.map((item) => {
+          <div
+            key={contentResetKey}
+            className="mt-6 sm:mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5 items-stretch"
+          >
+            {filteredItems.map((item, idx) => {
               const isAvailable = item.available !== false;
               const badgeText =
                 item.tag || (normalizedQuery ? categoryMap.get(item.categoryId) : '');
 
               return (
-                <article
+                <MenuCardReveal
                   key={item.id}
-                  className="relative overflow-hidden flex h-full flex-col justify-between rounded-2xl border border-white/20 bg-gradient-to-br from-white/[0.12] via-black/65 to-black/80 backdrop-blur-md p-4 sm:p-5 shadow-xl transition-all duration-200 hover:-translate-y-0.5 hover:border-aged-gold/65 hover:from-white/[0.16] hover:to-black/85"
+                  resetKey={contentResetKey}
+                  delayMs={Math.min((idx % 3) * 110, 220)}
+                  className="relative overflow-hidden flex h-full flex-col justify-between rounded-2xl border border-white/20 bg-gradient-to-br from-white/[0.12] via-black/65 to-black/80 backdrop-blur-md p-4 sm:p-5 shadow-xl hover:-translate-y-0.5 hover:border-aged-gold/65 hover:from-white/[0.16] hover:to-black/85"
                 >
                   <div className="min-w-0">
                     {item.imageUrl && (
@@ -476,7 +618,7 @@ export function MenuCatalog({
                       {formatCLP(item.price)}
                     </span>
                   </div>
-                </article>
+                </MenuCardReveal>
               );
             })}
           </div>

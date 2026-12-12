@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import salonPrincipalImg from '../assets/salonPrincipal.webp';
 import wokImg from '../assets/wok.webp';
 import nidosImg from '../assets/nidos.webp';
@@ -30,6 +31,120 @@ const GALLERY_PHOTOS = [
     defaultSubtitle: 'Porciones generosas para compartir en mesa',
   },
 ];
+
+const SMOOTH_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+function useScrollReveal(threshold = 0.12) {
+  const ref = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setIsVisible(true);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold,
+        rootMargin: '0px 0px -24px 0px',
+      }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [threshold]);
+
+  return [ref, isVisible];
+}
+
+function AboutRevealBlock({ children, className = '', delayMs = 0, yOffset = 18 }) {
+  const [ref, isVisible] = useScrollReveal(0.12);
+
+  return (
+    <div
+      ref={ref}
+      style={{
+        transitionProperty: 'opacity, transform',
+        transitionDuration: '1100ms',
+        transitionTimingFunction: SMOOTH_EASING,
+        transitionDelay: isVisible ? `${delayMs}ms` : '0ms',
+        transform: isVisible ? 'translate3d(0, 0, 0)' : `translate3d(0, ${yOffset}px, 0)`,
+      }}
+      className={`motion-reduce:transition-none motion-reduce:transform-none ${
+        isVisible ? 'opacity-100' : 'opacity-0'
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+function AboutGalleryCard({ photo, photoTitle, photoSubtitle, delayMs }) {
+  const [ref, isVisible] = useScrollReveal(0.12);
+
+  return (
+    <article
+      ref={ref}
+      style={{
+        transitionProperty: 'opacity, transform, border-color',
+        transitionDuration: '1100ms',
+        transitionTimingFunction: SMOOTH_EASING,
+        transitionDelay: isVisible ? `${delayMs}ms` : '0ms',
+        transform: isVisible ? 'translate3d(0, 0, 0)' : 'translate3d(0, 20px, 0)',
+      }}
+      className={`group flex flex-col overflow-hidden rounded-xl border border-aged-gold/15 bg-lacquer-charcoal hover:border-aged-gold/40 motion-reduce:transition-none motion-reduce:transform-none ${
+        isVisible ? 'opacity-100' : 'opacity-0'
+      }`}
+    >
+      <div className="relative aspect-[16/9] w-full overflow-hidden bg-lacquer-deep">
+        <img
+          src={photo.src}
+          alt={`${photoTitle} — ${photoSubtitle}`}
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-lacquer-charcoal via-lacquer-deep/10 to-transparent"
+          aria-hidden="true"
+        />
+        <span className="absolute left-2.5 top-2.5 rounded-full border border-aged-gold/30 bg-lacquer-deep/85 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-aged-gold">
+          {photo.badge}
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col justify-between gap-1 px-4 pb-3 pt-2.5">
+        <div className="space-y-0.5">
+          <h3 className="font-headline text-base sm:text-lg font-semibold leading-snug text-on-lacquer-charcoal">
+            {photoTitle}
+          </h3>
+          <p className="text-[11px] sm:text-xs leading-relaxed text-on-lacquer-charcoal/80 text-pretty">
+            {photoSubtitle}
+          </p>
+        </div>
+        <div className="pt-1">
+          <div className="h-px w-8 bg-aged-gold/35 transition-all duration-500 group-hover:w-14 group-hover:bg-aged-gold/70" />
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export function AboutSection({ siteContent, onSelectOffers }) {
   const content = {
@@ -94,122 +209,96 @@ export function AboutSection({ siteContent, onSelectOffers }) {
       />
 
       <div className="relative mx-auto w-full max-w-6xl space-y-4 sm:space-y-5 lg:space-y-4">
-        {/* Encabezado editorial + Logo Fung Hua sin card (oculto en móvil) */}
-        <div className="grid grid-cols-1 items-center gap-4 sm:gap-6 lg:grid-cols-12 lg:gap-7">
-          <div className="space-y-2 lg:col-span-7">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex h-5 items-center rounded border border-vermilion/50 bg-vermilion/20 px-2 text-[10px] sm:text-[11px] font-semibold tracking-widest text-aged-gold">
-                {RESTAURANT_CONFIG.brand.chineseTitle}
-              </span>
-              <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-aged-gold">
-                {aboutEyebrowText}
-              </span>
-              <span
-                className="h-px max-w-[44px] sm:max-w-[72px] flex-1 bg-gradient-to-r from-aged-gold/50 to-transparent"
-                aria-hidden="true"
-              />
-            </div>
-
-            <h2 className="font-headline text-2xl sm:text-3xl lg:text-[34px] xl:text-[38px] font-semibold leading-[1.1] tracking-tight text-on-lacquer-deep text-balance">
-              {aboutTitleText}
-            </h2>
-
-            <p className="max-w-xl text-xs sm:text-[13px] xl:text-sm leading-relaxed text-on-lacquer-deep/85 text-pretty">
-              {aboutDescriptionText}
-            </p>
-          </div>
-
-          <div className="hidden md:flex lg:col-span-5 items-center justify-center">
-            <img
-              src={logoFungHuaImg}
-              alt={`Logo ${RESTAURANT_CONFIG.brand.fullName}`}
-              className="animate-funghua-logo-zoom max-h-32 sm:max-h-40 lg:max-h-44 xl:max-h-48 w-auto max-w-full object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.45)]"
-            />
-          </div>
-        </div>
-
-        {/* Promoción destacada editable */}
-        {content.promoBannerActive !== false && (
-          <div className="flex flex-col gap-2.5 rounded-xl border border-aged-gold/30 bg-lacquer-charcoal px-4 py-3 shadow-md lg:flex-row lg:items-center lg:justify-between lg:gap-5">
-            <div className="max-w-3xl space-y-0.5">
-              <span className="inline-flex items-center gap-1 self-start rounded-full bg-vermilion px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-on-vermilion">
-                <span className="material-symbols-outlined text-[11px] text-aged-gold" aria-hidden="true">
-                  local_fire_department
+        <AboutRevealBlock delayMs={0}>
+          <div className="grid grid-cols-1 items-center gap-4 sm:gap-6 lg:grid-cols-12 lg:gap-7">
+            <div className="space-y-2 lg:col-span-7">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex h-5 items-center rounded border border-vermilion/50 bg-vermilion/20 px-2 text-[10px] sm:text-[11px] font-semibold tracking-widest text-aged-gold">
+                  {RESTAURANT_CONFIG.brand.chineseTitle}
                 </span>
-                <span>{promoBadgeText}</span>
-              </span>
-              <h3 className="font-headline text-base sm:text-lg font-semibold text-on-lacquer-charcoal">
-                {promoTitleText}
-              </h3>
-              <p className="text-[11px] sm:text-xs leading-relaxed text-on-lacquer-charcoal/80">
-                {promoBodyText}
+                <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-aged-gold">
+                  {aboutEyebrowText}
+                </span>
+                <span
+                  className="h-px max-w-[44px] sm:max-w-[72px] flex-1 bg-gradient-to-r from-aged-gold/50 to-transparent"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <h2 className="font-headline text-2xl sm:text-3xl lg:text-[34px] xl:text-[38px] font-semibold leading-[1.1] tracking-tight text-on-lacquer-deep text-balance">
+                {aboutTitleText}
+              </h2>
+
+              <p className="max-w-xl text-xs sm:text-[13px] xl:text-sm leading-relaxed text-on-lacquer-deep/85 text-pretty">
+                {aboutDescriptionText}
               </p>
             </div>
 
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              <a
-                href="#carta"
-                onClick={() => onSelectOffers?.()}
-                className="inline-flex items-center gap-1 rounded-lg bg-aged-gold px-3 py-1.5 text-xs font-semibold text-on-aged-gold hover:bg-aged-gold-soft transition-colors"
-              >
-                <span>{promoOffersCtaText}</span>
-                <span className="material-symbols-outlined text-xs" aria-hidden="true">
-                  arrow_upward
-                </span>
-              </a>
-              <a
-                href={whatsappPromoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-lg border border-aged-gold/60 px-3 py-1.5 text-xs font-semibold text-aged-gold hover:bg-aged-gold hover:text-on-aged-gold transition-colors"
-              >
-                <span>{promoWhatsappCtaText}</span>
-              </a>
+            <div className="hidden md:flex lg:col-span-5 items-center justify-center">
+              <img
+                src={logoFungHuaImg}
+                alt={`Logo ${RESTAURANT_CONFIG.brand.fullName}`}
+                className="animate-funghua-logo-zoom max-h-32 sm:max-h-40 lg:max-h-44 xl:max-h-48 w-auto max-w-full object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.45)]"
+              />
             </div>
           </div>
+        </AboutRevealBlock>
+
+        {content.promoBannerActive !== false && (
+          <AboutRevealBlock delayMs={140}>
+            <div className="flex flex-col gap-2.5 rounded-xl border border-aged-gold/30 bg-lacquer-charcoal px-4 py-3 shadow-md lg:flex-row lg:items-center lg:justify-between lg:gap-5">
+              <div className="max-w-3xl space-y-0.5">
+                <span className="inline-flex items-center gap-1 self-start rounded-full bg-vermilion px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-on-vermilion">
+                  <span className="material-symbols-outlined text-[11px] text-aged-gold" aria-hidden="true">
+                    local_fire_department
+                  </span>
+                  <span>{promoBadgeText}</span>
+                </span>
+                <h3 className="font-headline text-base sm:text-lg font-semibold text-on-lacquer-charcoal">
+                  {promoTitleText}
+                </h3>
+                <p className="text-[11px] sm:text-xs leading-relaxed text-on-lacquer-charcoal/80">
+                  {promoBodyText}
+                </p>
+              </div>
+
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <a
+                  href="#carta"
+                  onClick={() => onSelectOffers?.()}
+                  className="inline-flex items-center gap-1 rounded-lg bg-aged-gold px-3 py-1.5 text-xs font-semibold text-on-aged-gold hover:bg-aged-gold-soft transition-colors"
+                >
+                  <span>{promoOffersCtaText}</span>
+                  <span className="material-symbols-outlined text-xs" aria-hidden="true">
+                    arrow_upward
+                  </span>
+                </a>
+                <a
+                  href={whatsappPromoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-aged-gold/60 px-3 py-1.5 text-xs font-semibold text-aged-gold hover:bg-aged-gold hover:text-on-aged-gold transition-colors"
+                >
+                  <span>{promoWhatsappCtaText}</span>
+                </a>
+              </div>
+            </div>
+          </AboutRevealBlock>
         )}
 
-        {/* Galería de 3 columnas estilo editorial */}
         <div className="grid grid-cols-1 items-stretch gap-3.5 sm:gap-4 md:grid-cols-3 lg:gap-4 xl:gap-5">
-          {GALLERY_PHOTOS.map((photo) => {
+          {GALLERY_PHOTOS.map((photo, index) => {
             const photoTitle = content[photo.titleKey] || photo.defaultTitle;
             const photoSubtitle = content[photo.subtitleKey] || photo.defaultSubtitle;
 
             return (
-              <article
+              <AboutGalleryCard
                 key={photo.titleKey}
-                className="group flex flex-col overflow-hidden rounded-xl border border-aged-gold/15 bg-lacquer-charcoal transition-colors duration-300 hover:border-aged-gold/40"
-              >
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-lacquer-deep">
-                  <img
-                    src={photo.src}
-                    alt={`${photoTitle} — ${photoSubtitle}`}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-lacquer-charcoal via-lacquer-deep/10 to-transparent"
-                    aria-hidden="true"
-                  />
-                  <span className="absolute left-2.5 top-2.5 rounded-full border border-aged-gold/30 bg-lacquer-deep/85 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-aged-gold">
-                    {photo.badge}
-                  </span>
-                </div>
-
-                <div className="flex flex-1 flex-col justify-between gap-1 px-4 pb-3 pt-2.5">
-                  <div className="space-y-0.5">
-                    <h3 className="font-headline text-base sm:text-lg font-semibold leading-snug text-on-lacquer-charcoal">
-                      {photoTitle}
-                    </h3>
-                    <p className="text-[11px] sm:text-xs leading-relaxed text-on-lacquer-charcoal/80 text-pretty">
-                      {photoSubtitle}
-                    </p>
-                  </div>
-                  <div className="pt-1">
-                    <div className="h-px w-8 bg-aged-gold/35 transition-all duration-300 group-hover:w-14 group-hover:bg-aged-gold/70" />
-                  </div>
-                </div>
-              </article>
+                photo={photo}
+                photoTitle={photoTitle}
+                photoSubtitle={photoSubtitle}
+                delayMs={index * 140}
+              />
             );
           })}
         </div>
