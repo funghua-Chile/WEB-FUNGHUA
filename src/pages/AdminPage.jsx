@@ -1,6 +1,115 @@
 import { useEffect, useMemo, useState } from 'react';
 import logoFungHuaImg from '../assets/logofunghua.png';
+import wokImg from '../assets/wok.webp';
+import nidosImg from '../assets/nidos.webp';
 import { RESTAURANT_CONFIG } from '../config/restaurant.config';
+
+const webpModules = import.meta.glob('../assets/*.webp', { eager: true });
+
+function getLocalWebp(fileName) {
+  const mod = webpModules[`../assets/${fileName}`];
+  return mod?.default || null;
+}
+
+const GALLERY_PLATES_META = [
+  { file: '1.webp', title: 'Siu Mai / Dim Sum al Vapor', caption: 'Bocados rellenos al estilo tradicional de la casa.' },
+  { file: '2.webp', title: 'Salteado de Camarones y Verduras', caption: 'Camarones salteados al wok con vegetales frescos.' },
+  { file: '3.webp', title: 'Wantán Frito Crujiente', caption: 'Dorados al punto exacto para acompañar a la mesa.' },
+  { file: '4.webp', title: 'Te Pan Sau a la Plancha', caption: 'Preparación caliente en plancha de hierro.' },
+  { file: '5.webp', title: 'Especialidad Asada con Vegetales', caption: 'Presentación tradicional con vegetales y salsa de la casa.' },
+  { file: '6.webp', title: 'Nido Crocante con Carne y Brócoli', caption: 'Canasta crujiente con salteado al wok.' },
+  { file: '7.webp', title: 'Arrollados Primavera', caption: 'Masa dorada y crujiente rellena al estilo clásico.' },
+  { file: '8.webp', title: 'Arroz Chaufán y Carne Salteada', caption: 'Arroz salteado al wok acompañado de carne y salsas.' },
+  { file: '9.webp', title: 'Pollo Glaseado Tradicional', caption: 'Preparación salteada al wok servida recién hecha.' },
+];
+
+const GALLERY_SALON_META = {
+  '14.webp': {
+    title: 'Salón Principal y Mesas',
+    caption: 'Comedor acogedor para almuerzos familiares, celebraciones y encuentros en Antofagasta.',
+    featuredSpan: 'md:col-span-8 min-h-[340px] md:min-h-[420px]',
+  },
+  '10.webp': {
+    title: 'Fachada y Salón Tradicional',
+    caption: 'Arquitectura y calidez de Restaurant Fung Hua en Antofagasta.',
+    featuredSpan: 'md:col-span-4 min-h-[340px] md:min-h-[420px]',
+  },
+  '11.webp': {
+    title: 'Ambiente Tradicional de la Casa',
+    caption: 'Decoración y calidez pensada para compartir a la mesa.',
+    featuredSpan: 'md:col-span-6 min-h-[290px]',
+  },
+  '12.webp': {
+    title: 'Espacio para Grupos y Familias',
+    caption: 'Distribución cómoda para reuniones y banquetes.',
+    featuredSpan: 'md:col-span-6 min-h-[290px]',
+  },
+  '13.webp': {
+    title: 'Detalles de Nuestro Salón',
+    caption: 'Hospitalidad y tradición en Av. Bernardo O’Higgins 1308.',
+    featuredSpan: 'md:col-span-6 min-h-[290px]',
+  },
+};
+
+function buildDefaultEditableGalleryPhotos() {
+  const salonPhotos = ['14.webp', '10.webp', '11.webp', '12.webp', '13.webp']
+    .map((file, idx) => {
+      const src = getLocalWebp(file);
+      if (!src) return null;
+      const meta = GALLERY_SALON_META[file];
+      return {
+        id: `salon-${file.replace('.webp', '')}-${idx}`,
+        category: 'salon',
+        badge: 'Salón y Ambiente',
+        title: meta.title,
+        caption: meta.caption,
+        src,
+        alt: `${meta.title} — Restaurant Fung Hua Antofagasta`,
+        featuredSpan: meta.featuredSpan,
+      };
+    })
+    .filter(Boolean);
+
+  const platePhotos = GALLERY_PLATES_META.map(({ file, title, caption }, idx) => {
+    const src = getLocalWebp(file);
+    if (!src) return null;
+    return {
+      id: `plato-${idx + 1}`,
+      category: 'platos',
+      badge: 'Platos',
+      title,
+      caption,
+      src,
+      alt: `${title} — Restaurant Fung Hua Antofagasta`,
+      featuredSpan: 'md:col-span-4 min-h-[290px]',
+    };
+  }).filter(Boolean);
+
+  const specialtyPhotos = [
+    {
+      id: 'nidos-de-la-casa',
+      category: 'especialidades',
+      badge: 'Especialidades',
+      title: 'Nidos de la Casa',
+      caption: 'Porciones generosas y crocantes preparadas para compartir al centro.',
+      src: nidosImg,
+      alt: 'Nidos de la Casa servido con carnes y vegetales salteados',
+      featuredSpan: 'md:col-span-6 min-h-[290px]',
+    },
+    {
+      id: 'wok-especialidad',
+      category: 'especialidades',
+      badge: 'Especialidades',
+      title: 'Fuego Vivo · Te Pan Sau',
+      caption: 'Preparaciones salteadas al instante para sellar sabores y texturas.',
+      src: wokImg,
+      alt: 'Preparación al wok a fuego vivo en la cocina de Restaurant Fung Hua',
+      featuredSpan: 'md:col-span-6 min-h-[290px]',
+    },
+  ];
+
+  return [...salonPhotos, ...platePhotos, ...specialtyPhotos];
+}
 
 const PRESET_DISH_IMAGES = [
   {
@@ -92,9 +201,18 @@ export function AdminPage({
   const [searchFilter, setSearchFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('todas');
 
-  const [contentForm, setContentForm] = useState({
-    ...RESTAURANT_CONFIG.defaultSiteContent,
-    ...siteContent,
+  const [contentForm, setContentForm] = useState(() => {
+    const merged = {
+      ...RESTAURANT_CONFIG.defaultSiteContent,
+      ...siteContent,
+    };
+    const hasCustomPhotos = Array.isArray(merged.galleryPhotos) && merged.galleryPhotos.length > 0;
+    return {
+      ...merged,
+      galleryPhotos: hasCustomPhotos
+        ? merged.galleryPhotos
+        : buildDefaultEditableGalleryPhotos(),
+    };
   });
 
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -103,9 +221,24 @@ export function AdminPage({
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
-    setContentForm({
-      ...RESTAURANT_CONFIG.defaultSiteContent,
-      ...siteContent,
+    setContentForm((prev) => {
+      const merged = {
+        ...RESTAURANT_CONFIG.defaultSiteContent,
+        ...siteContent,
+      };
+      const hasIncomingPhotos =
+        Array.isArray(siteContent?.galleryPhotos) && siteContent.galleryPhotos.length > 0;
+      const hasPrevPhotos =
+        Array.isArray(prev.galleryPhotos) && prev.galleryPhotos.length > 0;
+
+      return {
+        ...merged,
+        galleryPhotos: hasIncomingPhotos
+          ? siteContent.galleryPhotos
+          : hasPrevPhotos
+            ? prev.galleryPhotos
+            : buildDefaultEditableGalleryPhotos(),
+      };
     });
     setForm((prev) => ({
       ...prev,
@@ -142,10 +275,28 @@ export function AdminPage({
     updateContentField('galleryPhotos', [...galleryPhotos, newPhoto]);
   }
 
+  function handleResetDefaultGalleryPhotos() {
+    updateContentField('galleryPhotos', buildDefaultEditableGalleryPhotos());
+    triggerToast('Fotos base restauradas. Guarda para aplicar en /galeria');
+  }
+
   function handleUpdateGalleryPhoto(index, field, value) {
-    const next = galleryPhotos.map((photo, idx) =>
-      idx === index ? { ...photo, [field]: value } : photo
-    );
+    const next = galleryPhotos.map((photo, idx) => {
+      if (idx !== index) return photo;
+      const updated = { ...photo, [field]: value };
+      if (field === 'title') {
+        updated.alt = `${value || 'Fotografía'} — Restaurant Fung Hua Antofagasta`;
+      }
+      if (field === 'category') {
+        updated.badge =
+          value === 'salon'
+            ? 'Salón y Ambiente'
+            : value === 'platos'
+              ? 'Platos'
+              : 'Especialidades';
+      }
+      return updated;
+    });
     updateContentField('galleryPhotos', next);
   }
 
@@ -330,6 +481,18 @@ export function AdminPage({
       triggerToast('Ítem eliminado');
     } catch (err) {
       triggerToast(err?.message || 'No se pudo eliminar el ítem.', true);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleSaveSingleGalleryPhoto(index) {
+    setSaving(true);
+    try {
+      await onSaveSiteContent(contentForm);
+      triggerToast(`Foto #${index + 1} guardada`);
+    } catch (err) {
+      triggerToast(err?.message || 'No se pudo guardar la foto de galería.', true);
     } finally {
       setSaving(false);
     }
@@ -1406,16 +1569,28 @@ export function AdminPage({
                     <h3 className="text-sm font-bold uppercase tracking-wider text-vermilion">
                       Página de Galería (/galeria)
                     </h3>
-                    <button
-                      type="button"
-                      onClick={handleAddGalleryPhoto}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-vermilion text-on-vermilion text-xs font-semibold hover:bg-primary-container hover:text-on-primary-container transition-colors"
-                    >
-                      <span className="material-symbols-outlined text-base" aria-hidden="true">
-                        add_photo_alternate
-                      </span>
-                      <span>Agregar foto a galería</span>
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleResetDefaultGalleryPhotos}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-low text-on-surface text-xs font-semibold hover:bg-surface-container transition-colors"
+                      >
+                        <span className="material-symbols-outlined text-base" aria-hidden="true">
+                          restart_alt
+                        </span>
+                        <span>Restaurar fotos base</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleAddGalleryPhoto}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-vermilion text-on-vermilion text-xs font-semibold hover:bg-primary-container hover:text-on-primary-container transition-colors"
+                      >
+                        <span className="material-symbols-outlined text-base" aria-hidden="true">
+                          add_photo_alternate
+                        </span>
+                        <span>Agregar foto a galería</span>
+                      </button>
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1455,14 +1630,14 @@ export function AdminPage({
 
                   {galleryPhotos.length === 0 ? (
                     <p className="text-xs text-on-surface-variant rounded-lg bg-surface-container-low border border-outline-variant p-4">
-                      Si dejas la lista de fotos personalizada vacía, `/galeria` mostrará automáticamente las fotografías predeterminadas de la casa. Agrega fotos aquí para personalizar el catálogo visual.
+                      No hay fotos en la lista actual. Usa “Agregar foto a galería” o “Restaurar fotos base” y guarda los cambios.
                     </p>
                   ) : (
                     <div className="flex flex-col gap-3">
                       {galleryPhotos.map((photo, idx) => (
                         <div
                           key={photo.id || idx}
-                          className="p-4 rounded-lg bg-surface-container-low border border-outline-variant grid grid-cols-1 md:grid-cols-12 gap-4 items-start"
+                          className="relative p-4 pb-14 md:pb-12 rounded-lg bg-surface-container-low border border-outline-variant grid grid-cols-1 md:grid-cols-12 gap-4 items-start"
                         >
                           <div className="md:col-span-3 flex flex-col gap-2">
                             <div className="aspect-[4/3] w-full rounded-lg overflow-hidden border border-outline-variant bg-lacquer-charcoal flex items-center justify-center">
@@ -1483,7 +1658,7 @@ export function AdminPage({
                                   upload
                                 </span>
                                 <span>
-                                  {uploadingGalleryIndex === idx ? 'Subiendo...' : 'Subir archivo'}
+                                  {uploadingGalleryIndex === idx ? 'Subiendo...' : 'Cambiar / Subir foto'}
                                 </span>
                                 <input
                                   type="file"
@@ -1510,18 +1685,6 @@ export function AdminPage({
                             </label>
 
                             <label className="flex flex-col gap-1">
-                              <span className="text-xs font-semibold text-on-surface">Etiqueta (Badge)</span>
-                              <input
-                                type="text"
-                                value={photo.badge || ''}
-                                onChange={(e) =>
-                                  handleUpdateGalleryPhoto(idx, 'badge', e.target.value)
-                                }
-                                className="px-3 py-2 rounded-lg bg-surface border border-outline-variant text-sm text-on-surface"
-                              />
-                            </label>
-
-                            <label className="flex flex-col gap-1">
                               <span className="text-xs font-semibold text-on-surface">Categoría</span>
                               <select
                                 value={photo.category === 'wok' ? 'platos' : photo.category || 'especialidades'}
@@ -1536,7 +1699,7 @@ export function AdminPage({
                               </select>
                             </label>
 
-                            <label className="flex flex-col gap-1">
+                            <label className="sm:col-span-2 flex flex-col gap-1">
                               <span className="text-xs font-semibold text-on-surface">URL de imagen</span>
                               <input
                                 type="text"
@@ -1596,6 +1759,20 @@ export function AdminPage({
                               </span>
                             </button>
                           </div>
+
+                          <button
+                            type="button"
+                            disabled={saving || uploadingGalleryIndex === idx}
+                            onClick={() => handleSaveSingleGalleryPhoto(idx)}
+                            aria-label={`Guardar cambios de foto ${idx + 1}`}
+                            title="Guardar cambios de esta foto"
+                            className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-vermilion text-on-vermilion hover:bg-primary-container hover:text-on-primary-container transition-colors text-xs font-semibold disabled:opacity-60 shadow-sm"
+                          >
+                            <span className="material-symbols-outlined text-sm" aria-hidden="true">
+                              save
+                            </span>
+                            <span>{saving ? 'Guardando...' : 'Guardar'}</span>
+                          </button>
                         </div>
                       ))}
                     </div>

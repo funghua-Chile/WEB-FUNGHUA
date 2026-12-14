@@ -23,6 +23,11 @@ const PLATES_META = [
 ];
 
 const EXTRA_SALON_META = {
+  '14.webp': {
+    title: 'Salón Principal y Mesas',
+    caption: 'Comedor acogedor para almuerzos familiares, celebraciones y encuentros en Antofagasta.',
+    featuredSpan: 'md:col-span-8 min-h-[340px] md:min-h-[420px]',
+  },
   '10.webp': {
     title: 'Fachada y Salón Tradicional',
     caption: 'Arquitectura y calidez de Restaurant Fung Hua en Antofagasta.',
@@ -43,44 +48,24 @@ const EXTRA_SALON_META = {
     caption: 'Hospitalidad y tradición en Av. Bernardo O’Higgins 1308.',
     featuredSpan: 'md:col-span-6 min-h-[290px]',
   },
-  '14.webp': {
-    title: 'Salón Principal y Mesas',
-    caption: 'Comedor acogedor para almuerzos familiares, celebraciones y encuentros en Antofagasta.',
-    featuredSpan: 'md:col-span-8 min-h-[340px] md:min-h-[420px]',
-  },
 };
 
-const salonGalleryPhotos = [
-  ...(['14.webp', '10.webp', '11.webp', '12.webp', '13.webp']
-    .map((file, idx) => {
-      const src = getLocalWebp(file);
-      if (!src) return null;
-      const meta = EXTRA_SALON_META[file];
-      return {
-        id: `salon-principal-${file.replace('.webp', '')}-${idx}`,
-        category: 'salon',
-        title: meta.title,
-        caption: meta.caption,
-        src,
-        alt: `${meta.title} — Restaurant Fung Hua Antofagasta`,
-        featuredSpan: meta.featuredSpan,
-      };
-    })
-    .filter(Boolean)),
-  ...PLATES_META.map(({ file, title, caption }, idx) => {
+const salonGalleryPhotos = ['14.webp', '10.webp', '11.webp', '12.webp', '13.webp']
+  .map((file, idx) => {
     const src = getLocalWebp(file);
     if (!src) return null;
+    const meta = EXTRA_SALON_META[file];
     return {
-      id: `salon-img-${idx + 1}`,
+      id: `salon-${file.replace('.webp', '')}-${idx}`,
       category: 'salon',
-      title,
-      caption,
+      title: meta.title,
+      caption: meta.caption,
       src,
-      alt: `${title} en Salón Principal de Restaurant Fung Hua Antofagasta`,
-      featuredSpan: 'md:col-span-4 min-h-[290px]',
+      alt: `${meta.title} — Restaurant Fung Hua Antofagasta`,
+      featuredSpan: meta.featuredSpan,
     };
-  }).filter(Boolean),
-];
+  })
+  .filter(Boolean);
 
 const plateGalleryPhotos = PLATES_META.map(({ file, title, caption }, idx) => {
   const src = getLocalWebp(file);
@@ -126,6 +111,33 @@ const DEFAULT_FILTERS = [
   { id: 'especialidades', label: 'Especialidades' },
 ];
 
+function normalizeCategory(rawCategory, title = '', badge = '') {
+  const val = String(rawCategory || '').toLowerCase().trim();
+  if (val === 'salon' || val === 'salón') return 'salon';
+  if (val === 'platos' || val === 'plato' || val === 'wok') return 'platos';
+  if (val === 'especialidades' || val === 'especialidad') return 'especialidades';
+
+  const text = `${title} ${badge}`.toLowerCase();
+  if (text.includes('salón') || text.includes('salon') || text.includes('ambiente') || text.includes('fachada')) {
+    return 'salon';
+  }
+  if (
+    text.includes('siu mai') ||
+    text.includes('dim sum') ||
+    text.includes('wantán') ||
+    text.includes('wantan') ||
+    text.includes('chaufán') ||
+    text.includes('chaufa') ||
+    text.includes('arrollado') ||
+    text.includes('camarones') ||
+    text.includes('pollo') ||
+    text.includes('te pan sau')
+  ) {
+    return 'platos';
+  }
+  return 'especialidades';
+}
+
 function getCardSpanClass(index, total, customSpan, activeFilter) {
   if (activeFilter === 'platos') {
     return customSpan || 'md:col-span-4 min-h-[290px]';
@@ -155,6 +167,13 @@ function GalleryRevealCard({ photo, index, spanClass, onOpen }) {
       return;
     }
 
+    const rect = node.getBoundingClientRect();
+    const inViewport = rect.top < window.innerHeight && rect.bottom > 0;
+    if (inViewport) {
+      setIsVisible(true);
+      return;
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -165,8 +184,8 @@ function GalleryRevealCard({ photo, index, spanClass, onOpen }) {
         });
       },
       {
-        threshold: 0.12,
-        rootMargin: '0px 0px -30px 0px',
+        threshold: 0.08,
+        rootMargin: '0px 0px 40px 0px',
       }
     );
 
@@ -233,15 +252,19 @@ export function GalleryPage({ siteContent, onNavigate }) {
 
   const photos = useMemo(() => {
     if (Array.isArray(content.galleryPhotos) && content.galleryPhotos.length > 0) {
-      return content.galleryPhotos.map((photo, idx) => ({
-        id: photo.id || `gallery-photo-${idx}`,
-        category: photo.category === 'wok' ? 'platos' : photo.category || 'especialidades',
-        title: photo.title || `Foto ${idx + 1}`,
-        caption: photo.caption || '',
-        src: photo.src || salonGalleryPhotos[0]?.src || nidosImg,
-        alt: photo.alt || photo.title || 'Fotografía de Restaurant Fung Hua',
-        featuredSpan: photo.featuredSpan || '',
-      }));
+      return content.galleryPhotos.map((photo, idx) => {
+        const title = photo.title || `Foto ${idx + 1}`;
+        const category = normalizeCategory(photo.category, title, photo.badge);
+        return {
+          id: photo.id || `gallery-photo-${idx}`,
+          category,
+          title,
+          caption: photo.caption || '',
+          src: photo.src || salonGalleryPhotos[0]?.src || nidosImg,
+          alt: photo.alt || title || 'Fotografía de Restaurant Fung Hua',
+          featuredSpan: photo.featuredSpan || '',
+        };
+      });
     }
     return DEFAULT_GALLERY_PHOTOS;
   }, [content.galleryPhotos]);
