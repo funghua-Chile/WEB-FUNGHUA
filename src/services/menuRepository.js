@@ -389,23 +389,26 @@ export const menuRepository = {
     if (!file) return '';
 
     if (isSupabaseConfigured && supabase) {
-      const ext = (file.name.split('.').pop() || 'jpg')
+      const ext = (file.name.split('.').pop() || 'webp')
         .toLowerCase()
-        .replace(/[^a-z0-9]/g, '');
+        .replace(/[^a-z0-9]/g, '') || 'webp';
       const filePath = `dishes/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 
       const { error: uploadError } = await supabase.storage
-        .from('dish-images')
+        .from('fung-hua-media')
         .upload(filePath, file, {
           cacheControl: '3600',
-          upsert: false,
+          upsert: true,
+          contentType: file.type || undefined,
         });
 
-      if (!uploadError) {
-        const { data } = supabase.storage.from('dish-images').getPublicUrl(filePath);
-        if (data?.publicUrl) {
-          return data.publicUrl;
-        }
+      if (uploadError) {
+        throw new Error(`No se pudo subir la imagen a Supabase Storage: ${uploadError.message}`);
+      }
+
+      const { data } = supabase.storage.from('fung-hua-media').getPublicUrl(filePath);
+      if (data?.publicUrl) {
+        return data.publicUrl;
       }
     }
 
