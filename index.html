@@ -1,21 +1,77 @@
 <!doctype html>
-<html lang="es" class="scroll-smooth">
+<html lang="es-CL">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- SEO básico -->
     <title>Restaurant Fung Hua (丰华酒楼) — Alta Cocina China Tradicional en Antofagasta</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
+    <meta
+      name="description"
+      content="Restaurant Fung Hua en Antofagasta: cocina china tradicional al wok, dim sum, nidos crocantes, te pan sau y platos para compartir en Av. Bernardo O'Higgins 1308."
     />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
-      rel="stylesheet"
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://www.funghua.cl/" />
+
+    <!-- Open Graph (WhatsApp, Facebook, LinkedIn, etc.) -->
+    <meta property="og:type" content="restaurant" />
+    <meta property="og:site_name" content="Restaurant Fung Hua" />
+    <meta property="og:locale" content="es_CL" />
+    <meta property="og:url" content="https://www.funghua.cl/" />
+    <meta
+      property="og:title"
+      content="Restaurant Fung Hua (丰华酒楼) — Alta Cocina China Tradicional en Antofagasta"
     />
+    <meta
+      property="og:description"
+      content="Cocina china tradicional al wok, especialidades de la casa y atención en Antofagasta. Revisa la carta, galería y ubicación."
+    />
+    <meta property="og:image" content="https://www.funghua.cl/og-funghua.jpg" />
+    <meta property="og:image:secure_url" content="https://www.funghua.cl/og-funghua.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Restaurant Fung Hua en Antofagasta — Cocina china tradicional y especialidades al wok"
+    />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Restaurant Fung Hua (丰华酒楼) — Alta Cocina China Tradicional en Antofagasta"
+    />
+    <meta
+      name="twitter:description"
+      content="Cocina china tradicional al wok, especialidades de la casa y atención en Antofagasta."
+    />
+    <meta name="twitter:image" content="https://www.funghua.cl/og-funghua.jpg" />
+
+    <!-- Datos estructurados JSON-LD para Google (Restaurante Local) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Restaurant",
+        "name": "Restaurant Fung Hua",
+        "alternateName": "丰华酒楼",
+        "url": "https://www.funghua.cl/",
+        "image": [
+          "https://www.funghua.cl/og-funghua.jpg"
+        ],
+        "servesCuisine": "Cocina china tradicional",
+        "priceRange": "$$",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Av. Bernardo O'Higgins 1308",
+          "addressLocality": "Antofagasta",
+          "addressRegion": "Antofagasta",
+          "addressCountry": "CL"
+        }
+      }
+    </script>
   </head>
-  <body class="bg-[#F7F2E8] text-[#161110] antialiased selection:bg-[#9E1B1E] selection:text-white">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
