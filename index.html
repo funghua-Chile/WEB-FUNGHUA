@@ -8,10 +8,16 @@
     <title>Restaurant Fung Hua (丰华酒楼) — Alta Cocina China Tradicional en Antofagasta</title>
     <meta
       name="description"
-      content="Restaurant Fung Hua en Antofagasta: cocina china tradicional al wok, dim sum, nidos crocantes, te pan sau y platos para compartir en Av. Bernardo O'Higgins 1308."
+      content="Restaurant Fung Hua (丰华酒楼) en Antofagasta: cocina china tradicional al wok, menús familiares y especialidades en Av. Bernardo O'Higgins 1308. Revisa carta, horarios y reservas."
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="geo.region" content="CL-AN" />
+    <meta name="geo.placename" content="Antofagasta, Chile" />
     <link rel="canonical" href="https://www.funghua.cl/" />
+
+    <!-- Favicon / Iconos (ajusta ruta si usas un ícono propio en public/) -->
+    <link rel="icon" href="/og-funghua.jpg" />
+    <link rel="apple-touch-icon" href="/og-funghua.jpg" />
 
     <!-- Open Graph (WhatsApp, Facebook, LinkedIn, etc.) -->
     <meta property="og:type" content="restaurant" />
@@ -24,7 +30,7 @@
     />
     <meta
       property="og:description"
-      content="Cocina china tradicional al wok, especialidades de la casa y atención en Antofagasta. Revisa la carta, galería y ubicación."
+      content="Cocina china tradicional al wok, menús familiares y especialidades en Av. Bernardo O'Higgins 1308, Antofagasta."
     />
     <meta property="og:image" content="https://www.funghua.cl/og-funghua.jpg" />
     <meta property="og:image:secure_url" content="https://www.funghua.cl/og-funghua.jpg" />
@@ -44,22 +50,30 @@
     />
     <meta
       name="twitter:description"
-      content="Cocina china tradicional al wok, especialidades de la casa y atención en Antofagasta."
+      content="Cocina china tradicional al wok, menús familiares y especialidades en Av. Bernardo O'Higgins 1308, Antofagasta."
     />
     <meta name="twitter:image" content="https://www.funghua.cl/og-funghua.jpg" />
 
-    <!-- Datos estructurados JSON-LD para Google (Restaurante Local) -->
+    <!-- Datos estructurados JSON-LD para Google -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "Restaurant",
         "name": "Restaurant Fung Hua",
         "alternateName": "丰华酒楼",
+        "description": "Tradición gastronómica china en el corazón de Antofagasta. Recetas clásicas al wok, porciones generosas para compartir en familia y atención en salón o retiro.",
         "url": "https://www.funghua.cl/",
         "image": [
           "https://www.funghua.cl/og-funghua.jpg"
         ],
-        "servesCuisine": "Cocina china tradicional",
+        "telephone": [
+          "+56 9 4754 4800",
+          "+56 55 237 4196"
+        ],
+        "servesCuisine": [
+          "Cocina china tradicional",
+          "Cantonesa"
+        ],
         "priceRange": "$$",
         "address": {
           "@type": "PostalAddress",
@@ -67,7 +81,48 @@
           "addressLocality": "Antofagasta",
           "addressRegion": "Antofagasta",
           "addressCountry": "CL"
-        }
+        },
+        "sameAs": [
+          "https://www.instagram.com/funghua_antofagasta/"
+        ],
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday"
+            ],
+            "opens": "12:30",
+            "closes": "16:00"
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday"
+            ],
+            "opens": "19:00",
+            "closes": "23:00"
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": "Saturday",
+            "opens": "12:30",
+            "closes": "23:00"
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": "Sunday",
+            "opens": "12:30",
+            "closes": "17:00"
+          }
+        ]
       }
     </script>
   </head>
